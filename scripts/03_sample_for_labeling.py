@@ -23,9 +23,7 @@ from warthemes import LABELS_DIR, PASSAGES_PATH
 from warthemes.codebook import example_passage_ids
 from warthemes.filters import war_related
 from warthemes.io import passages_df
-
-COLUMNS = ["passage_id", "stance", "theme", "secondary_theme", "confidence", "annotator", "notes"]
-
+from warthemes.labelsheet import write_label_sheet
 
 def stratified(df: pd.DataFrame, n: int, seed: int) -> pd.DataFrame:
     if n >= len(df):
@@ -47,7 +45,7 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--genres", nargs="+", default=["speech"])
     ap.add_argument("--split", default="dev", choices=["dev", "test", "all"])
-    ap.add_argument("--suffix", default="", help="e.g. 'secondary' -> annotator_tb_secondary.csv")
+    ap.add_argument("--suffix", default="", help="e.g. 'secondary' -> annotator_tb_secondary.xlsx")
     ap.add_argument("--war-related-only", action=argparse.BooleanOptionalAction, default=True,
                     help="only sample passages passing filters.war_related (default: on)")
     ap.add_argument("--recall-check", type=int, default=10,
@@ -87,17 +85,14 @@ def main() -> None:
 
     for i, name in enumerate(args.annotators):
         suffix = f"_{args.suffix}" if args.suffix else ""
-        path = LABELS_DIR / f"annotator_{name}{suffix}.csv"
+        path = LABELS_DIR / f"annotator_{name}{suffix}.xlsx"
         if path.exists():
             print(f"[skip] {path} already exists; not overwriting someone's labels")
             continue
         own = stratified(remaining, args.per_annotator, args.seed + i + 1)
         remaining = remaining.drop(own.index)
         rows = pd.concat([overlap, own]).sample(frac=1, random_state=args.seed + i)
-        out = pd.DataFrame({c: "" for c in COLUMNS}, index=range(len(rows)))
-        out["passage_id"], out["annotator"] = rows["passage_id"].values, name
-        out["text"] = rows["text"].values  # for reading only; ignored when labels are loaded
-        out.to_csv(path, index=False)
+        write_label_sheet(rows, path, annotator=name)
         print(f"[ok]   {path}: {len(rows)} passages ({len(overlap)} shared)")
 
 

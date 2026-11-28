@@ -59,10 +59,22 @@ def passages_df(path: Path) -> pd.DataFrame:
     return pd.DataFrame([p.model_dump() for p in read_jsonl(path, Passage)])
 
 
+def read_label_table(path: Path) -> pd.DataFrame:
+    """Raw label sheet (.xlsx or .csv) as strings, blanks as "". Spreadsheet apps can turn
+    "2" into 2.0, so whole-number floats are normalized back to "2"."""
+    path = Path(path)
+    if path.suffix.lower() == ".xlsx":
+        df = pd.read_excel(path, sheet_name="labels", dtype=object).fillna("")
+        df = df.map(lambda v: str(int(v)) if isinstance(v, float) and v.is_integer() else str(v).strip())
+    else:
+        df = pd.read_csv(path, dtype=str, keep_default_na=False)
+    return df
+
+
 def read_labels(path: Path) -> pd.DataFrame:
-    """Read an annotator or gold CSV, validating every row.
+    """Read an annotator or gold sheet (.xlsx or .csv), validating every row.
     Extra columns (e.g. the `text` column on labeling sheets) are ignored."""
-    df = pd.read_csv(path, dtype=str, keep_default_na=False)
+    df = read_label_table(path)
     rows = []
     for i, row in enumerate(df.to_dict("records"), start=2):  # +1 header, +1 one-based
         if not row.get("stance") and not row.get("theme"):
