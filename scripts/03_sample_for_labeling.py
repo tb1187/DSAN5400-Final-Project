@@ -20,6 +20,7 @@ import argparse
 import pandas as pd
 
 from warthemes import LABELS_DIR, PASSAGES_PATH
+from warthemes.codebook import example_passage_ids
 from warthemes.filters import war_related
 from warthemes.io import passages_df
 
@@ -59,6 +60,12 @@ def main() -> None:
         df = df[df["split"] == args.split]
     if df.empty:
         raise SystemExit("no passages match --genres/--split")
+
+    # codebook examples are shown to annotators, so labeling them would inflate agreement
+    examples = example_passage_ids()
+    n_before = len(df)
+    df = df[~df["passage_id"].isin(examples)]
+    print(f"[codebook] excluded {n_before - len(df)} passages used as codebook examples")
 
     recall = df.iloc[0:0]
     if args.war_related_only:

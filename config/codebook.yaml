@@ -1,15 +1,17 @@
 # Stance + theme codebook. Shared by human annotators AND the LLM classifier/judge, so both
 # use identical definitions. Keys must match the Stance and Theme enums in
-# src/warthemes/schema.py (checked by tests/test_schema.py).
+# src/warthemes/schema.py (checked by tests/test_codebook.py).
 #
-# DRAFT v0.2: discuss as a team, then add 1-2 REAL example passages per entry (from the dev
-# split only) before labeling starts. Bump `version` whenever a definition changes, and
-# record which version each labeling round used.
+# v0.3: examples added. Every example is a VERBATIM excerpt from a dev-split passage
+# (checked by tests). Example passages are excluded from labeling sheets so they can't
+# inflate agreement. The label on an example applies to the excerpt shown.
+# Bump `version` whenever a definition changes, and record which version each labeling
+# round used.
 #
 # Primary corpus: presidential speeches. Other genres are a secondary comparison and use
 # the same codebook.
 
-version: 0.2
+version: 0.3
 
 # ---------------------------------------------------------------------------------------
 # AXIS 1: STANCE. The passage's position on the war it discusses.
@@ -20,36 +22,80 @@ stances:
       Supports entering, continuing, or escalating the war, or presents the war effort
       as right and worth its costs.
     cues: [calls to fight or persevere, defending the decision to go to war, confidence in victory]
-    examples: []
+    examples:
+      - passage_id: "presidency_213155::001"
+        source: George W. Bush, Address to the Nation on Iraq, 2003
+        excerpt: >-
+          Now that conflict has come, the only way to limit its duration is to apply decisive
+          force. And I assure you, this will not be a campaign of half measures, and we will
+          accept no outcome but victory.
+        stance: pro
+        theme: unity_resolve
+        why: Commits to fighting until victory; the theme is resolve, not reasons for the war.
 
   anti:
     definition: >
       Opposes the war or its continuation, or presents the war as wrong, mistaken,
       or not worth its costs.
     cues: [calls to withdraw, criticism of the decision, emphasis on waste or deception]
-    examples: []
+    examples:
+      - passage_id: "presidency_352279::004"
+        source: Joseph R. Biden, Jr., Remarks on the Situation in Afghanistan, 2021
+        excerpt: >-
+          How many more lives—American lives—is it worth? How many endless rows of headstones
+          at Arlington National Cemetery? I'm clear on my answer: I will not repeat the mistakes
+          we've made in the past: the mistake of staying and fighting indefinitely in a conflict
+          that is not in the national interest of the United States
+        stance: anti
+        theme: anti_war_futility
+        why: >-
+          Argues continuing the war is not worth its cost and calls staying a mistake. A
+          president can be anti toward continuing a war, even one his country started.
 
   neutral:
     definition: >
       Takes no evident position on whether the war should be fought: factual updates,
       logistics, procedural statements.
     cues: [casualty or troop figures stated without evaluation, administrative details]
-    examples: []
+    examples:
+      - passage_id: "presidency_202188::009"
+        source: Abraham Lincoln, Fourth Annual Message, 1864
+        excerpt: >-
+          The general exhibit of the Navy, including vessels under construction on the 1st of
+          December, 1864, shows a total of 671 vessels, carrying 4,610 guns, and of 510,396 tons
+        stance: neutral
+        theme: neutral_report
+        why: Military figures reported without evaluation.
 
   mixed:
     definition: >
       Clearly expresses BOTH support and reservation, with neither dominating.
       Use sparingly; most passages lean one way.
     cues: ["we must fight, but at terrible cost and with doubts about the purpose"]
-    examples: []
+    examples:
+      - passage_id: "presidency_287562::004"
+        source: Barack Obama, Remarks on Accepting the Nobel Peace Prize, 2009
+        excerpt: >-
+          That no matter how justified, war promises human tragedy. The soldier's courage and
+          sacrifice is full of glory, expressing devotion to country, to cause, to comrades in
+          arms. But war itself is never glorious, and we must never trumpet it as such.
+        stance: mixed
+        theme: justification
+        secondary_theme: anti_war_futility
+        why: >-
+          Holds that war can be justified and that it is always tragic, with equal weight.
+          It discusses war in general, so stance is judged on its position on using force.
 
 stance_rules:
-  - Judge the stance toward the war being discussed, not toward war in general. A president
-    calling a war "a just war that will bring lasting peace" is pro, even though peace is mentioned.
+  - Judge the stance toward the war being discussed. If the passage discusses war in
+    general rather than a specific war, judge its position on using military force.
   - Seeking an honorable END to a war while defending having fought it (e.g. "peace with
     honor") is pro. Arguing the war should end because it was a mistake is anti.
+  - Limiting a war (its scope, targets, or escalation) while continuing to fight it is pro.
   - Mourning the dead is not by itself anti. If the grief is used to honor the cause, label it
     pro; if it is used to question the cause, label it anti; if neither, neutral.
+  - Quoting or describing opponents' views does not take on their stance. Label the speaker's
+    own position (see the Nixon hard case below).
   - If the passage does not discuss a war at all, use neutral and theme "other".
 
 # ---------------------------------------------------------------------------------------
@@ -64,7 +110,16 @@ themes:
     typical_stance: pro
     includes: [declarations of war, "we did not seek this conflict", defending democracy/freedom]
     excludes: [appeals to national pride without an argument -> glory_patriotism]
-    examples: []
+    examples:
+      - passage_id: "presidency_207620::009"
+        source: Woodrow Wilson, Address Requesting a Declaration of War Against Germany, 1917
+        excerpt: >-
+          The world must be made safe for democracy. Its peace must be planted upon the tested
+          foundations of political liberty. We have no selfish ends to serve. We desire no
+          conquest, no dominion.
+        stance: pro
+        theme: justification
+        why: States the principles the war is fought for and denies selfish motives.
 
   glory_patriotism:
     definition: >
@@ -73,7 +128,15 @@ themes:
     typical_stance: pro
     includes: [praise of valor, celebration of victory, national greatness]
     excludes: [solemn honoring of the dead -> sacrifice_duty]
-    examples: []
+    examples:
+      - passage_id: "presidency_205329::008"
+        source: William McKinley, Second Annual Message, 1898
+        excerpt: >-
+          The next act in the war thrilled not alone the hearts of our countrymen but the world
+          by its exceptional heroism.
+        stance: pro
+        theme: glory_patriotism
+        why: Celebratory ("thrilled", "exceptional heroism"), not solemn.
 
   sacrifice_duty:
     definition: >
@@ -82,7 +145,16 @@ themes:
     typical_stance: pro or neutral
     includes: [memorial and funeral addresses, gratitude to veterans, "they gave their lives"]
     excludes: [focus on the suffering itself -> trauma_aftermath]
-    examples: []
+    examples:
+      - passage_id: "presidency_213831::002"
+        source: George W. Bush, Address Announcing Strikes Against Al Qaida and the Taliban, 2001
+        excerpt: >-
+          We ask them to leave their loved ones, to travel great distances, to risk injury,
+          even to be prepared to make the ultimate sacrifice of their lives. They are dedicated;
+          they are honorable; they represent the best of our country. And we are grateful.
+        stance: pro
+        theme: sacrifice_duty
+        why: Solemn gratitude for service, in a speech launching the war.
 
   unity_resolve:
     definition: >
@@ -91,7 +163,16 @@ themes:
     typical_stance: pro
     includes: [rallying the home front, "we will not waver", appeals across party lines]
     excludes: [reasons for the war -> justification]
-    examples: []
+    examples:
+      - passage_id: "presidency_240027::015"
+        source: Richard Nixon, Address to the Nation on the War in Vietnam ("Silent Majority"), 1969
+        excerpt: >-
+          And so tonight--to you, the great silent majority of my fellow Americans--I ask for
+          your support. [...] for the more divided we are at home, the less likely the enemy
+          is to negotiate at Paris.
+        stance: pro
+        theme: unity_resolve
+        why: Asks the public to unite behind continuing the war policy.
 
   peace_reconciliation:
     definition: >
@@ -100,7 +181,19 @@ themes:
     typical_stance: pro, neutral, or anti (depends on how the war itself is judged; see stance_rules)
     includes: [armistice announcements, "with malice toward none", postwar reconstruction]
     excludes: []
-    examples: []
+    examples:
+      - passage_id: "presidency_202171::002"
+        source: Abraham Lincoln, Second Inaugural Address, 1865
+        excerpt: >-
+          With malice toward none, with charity for all, with firmness in the right as God gives
+          us to see the right, let us strive on to finish the work we are in, to bind up the
+          nation's wounds
+        stance: pro
+        theme: peace_reconciliation
+        secondary_theme: trauma_aftermath
+        why: >-
+          Reconciliation is the main idea, but "strive on to finish the work we are in"
+          means fighting on, so the stance is pro.
 
   anti_war_futility:
     definition: >
@@ -109,7 +202,15 @@ themes:
     typical_stance: anti
     includes: [admissions of mistakes, critiques of escalation, inequity in who fights]
     excludes: [grief without critique -> trauma_aftermath]
-    examples: []
+    examples:
+      - passage_id: "presidency_349529::005"
+        source: Joseph R. Biden, Jr., Remarks on United States Military Operations in Afghanistan, 2021
+        excerpt: >-
+          So when will it be the right moment to leave? One more year, 2 more years, 10 more
+          years? Ten, twenty, thirty billion dollars more above the trillion we've already spent?
+        stance: anti
+        theme: anti_war_futility
+        why: Presents continued fighting as endless and wasteful.
 
   trauma_aftermath:
     definition: >
@@ -118,7 +219,15 @@ themes:
     typical_stance: neutral or anti
     includes: [wounded veterans, grieving families, care for returning soldiers]
     excludes: [suffering used mainly to honor the cause -> sacrifice_duty]
-    examples: []
+    examples:
+      - passage_id: "presidency_350139::002"
+        source: Joseph R. Biden, Jr., Remarks at a Memorial Day Ceremony in New Castle, Delaware, 2021
+        excerpt: >-
+          I know how much the loss hurts. I know the black hole that it leaves in the middle of
+          your chest, that feels like you may get sucked into it and not come out.
+        stance: neutral
+        theme: trauma_aftermath
+        why: Focus is the families' grief itself; it neither honors nor questions a cause.
 
   neutral_report:
     definition: >
@@ -126,7 +235,15 @@ themes:
     typical_stance: neutral
     includes: [troop movements, operational updates, casualty figures]
     excludes: []
-    examples: []
+    examples:
+      - passage_id: "presidency_202188::009"
+        source: Abraham Lincoln, Fourth Annual Message, 1864
+        excerpt: >-
+          The total number of men at this time in the naval service, including officers, is
+          about 51,000.
+        stance: neutral
+        theme: neutral_report
+        why: Figures only.
 
   other:
     definition: >
@@ -135,7 +252,56 @@ themes:
     typical_stance: neutral
     includes: [domestic policy segments, ceremonial openings]
     excludes: []
-    examples: []
+    examples:
+      - passage_id: "presidency_205329::025"
+        source: William McKinley, Second Annual Message, 1898
+        excerpt: >-
+          The Union Pacific Railway, main line, was sold under the decree of the United States
+          court for the district of Nebraska on the 1st and 2d of November of this year.
+        stance: neutral
+        theme: other
+        why: Domestic business in a wartime message; not about war.
+
+# ---------------------------------------------------------------------------------------
+# HARD CASES: where annotators are most likely to disagree.
+# ---------------------------------------------------------------------------------------
+hard_cases:
+  - passage_id: "presidency_230394::007"
+    source: Harry S Truman, Radio Report on Korea and U.S. Policy in the Far East, 1951
+    excerpt: >-
+      I believe that we must try to limit the war to Korea for these vital reasons: to make
+      sure that the precious lives of our fighting men are not wasted; to see that the security
+      of our country and the free world is not needlessly jeopardized; and to prevent a third
+      world war.
+    stance: pro
+    theme: justification
+    why: >-
+      Limiting a war is not opposing it. Truman defends continuing the war in Korea, and the
+      passage gives reasons for his policy.
+
+  - passage_id: "presidency_240027::013"
+    source: Richard Nixon, Address to the Nation on the War in Vietnam ("Silent Majority"), 1969
+    excerpt: >-
+      In San Francisco a few weeks ago, I saw demonstrators. carrying signs reading: "Lose in
+      Vietnam, bring the boys home." Well, one of the strengths of our free society is that any
+      American has a right to reach that conclusion and to advocate that point of view.
+    stance: pro
+    theme: unity_resolve
+    why: >-
+      Nixon quotes the anti-war view in order to reject it (the passage goes on to refuse to
+      let it dictate policy). Label the speaker's position, not the quoted one.
+
+  - passage_id: "presidency_349529::003"
+    source: Joseph R. Biden, Jr., Remarks on United States Military Operations in Afghanistan, 2021
+    excerpt: >-
+      The remaining 99 percent of them—we owe them. We owe them. They have never backed down
+      from a single mission that we've asked of them.
+    stance: neutral
+    theme: sacrifice_duty
+    why: >-
+      Honoring troops inside a withdrawal speech. Gratitude to those who served does not
+      endorse the war (not pro), and this passage does not argue against it (not anti).
+      Judge the passage, not the speech.
 
 annotation_rules:
   - Label stance and theme independently. Decide the stance first, then the theme.
