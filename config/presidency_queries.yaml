@@ -1,0 +1,123 @@
+# Search queries for discovering candidate speeches on the American Presidency Project.
+# Used by: python -m warthemes.loaders.presidency discover
+#
+# Date ranges cover active U.S. involvement plus the immediate lead-up/aftermath, so
+# justification and peace/reconciliation rhetoric are included. Dates are MM-DD-YYYY
+# (the site's format). Search is CASE-SENSITIVE, so list both cases where it matters.
+
+# Document categories to search (site's category ids)
+categories:
+  8: Spoken Addresses and Remarks
+  45: State of the Union Addresses
+  400: State of the Union Written Messages
+  46: Inaugural Addresses
+  53: Fireside Chats
+  48: Saturday Weekly Addresses
+  84: Messages
+  52: Farewell Addresses
+
+# Titles matching these (case-insensitive regex) are marked include=0 at discovery:
+# press Q&A, toasts and ceremonial formalities rarely contain sustained war rhetoric.
+exclude_title_patterns:
+  - exchange with reporters
+  - news conference
+  - question-and-answer
+  - interview
+  - toast
+  - signing
+  - telephone
+  - nomination of
+  - veto message
+  - transmitting
+
+# Auto-selection ranks blank candidates by title (see PresidencyLoader.select):
+#   +2  major address (priority_title_patterns)
+#   +1  names this conflict (the conflict's title_terms)
+#   -3  routine/administrative (deprioritize_title_patterns)
+# Random order within a score. Always review the picks; titles are only a rough signal.
+priority_title_patterns:
+  - address to the nation
+  - joint session
+  - address to (the )?congress
+  - message to congress requesting
+  - declaration of war
+  - state of the union
+  - annual message
+  - inaugural
+  - fireside chat
+  - radio (and television )?(address|report) to the (american people|nation)
+  - gettysburg
+  - memorial day
+  - veterans day
+  - armistice
+  - national cemetery
+  - progress of the war
+  - four freedoms
+
+deprioritize_title_patterns:
+  - continuation of the national emergency
+  - national emergency with respect
+  - economic report
+  - veto
+  - designating funds
+  - appropriations
+  - exchange of messages
+  - message to the president of
+  - messages to allied leaders
+  - war housing
+  - war fund
+  - war contractors
+  - railways
+  - currency
+  - reciprocal trade
+  - organization of the executive branch
+  - st\. lawrence
+  - union pacific railroad
+  - response to a serenade
+
+conflicts:
+  civil_war:
+    from: 03-04-1861
+    to: 08-20-1866
+    any_terms: war War rebellion insurrection Union army
+    title_terms: rebellion insurrection Confederate army Army Gettysburg emancipation Emancipation Union war War
+  spanish_american:
+    from: 01-01-1898
+    to: 12-31-1899
+    any_terms: war War Spain Cuba Philippines Maine
+    title_terms: Spain Spanish Cuba Philippines Philippine Maine Manila
+  wwi:
+    from: 01-01-1917
+    to: 12-31-1919
+    any_terms: war War Germany German armistice peace
+    title_terms: Germany German armistice Armistice peace Peace League Versailles
+  wwii:
+    from: 09-01-1939
+    to: 12-31-1945
+    any_terms: war War Axis Nazi Japan Germany Hitler
+    title_terms: Japan Germany Axis Nazi war War
+  korea:
+    from: 06-25-1950
+    to: 12-31-1953
+    any_terms: Korea Korean war War aggression
+    title_terms: Korea Korean
+  vietnam:
+    from: 08-01-1964
+    to: 05-31-1975
+    any_terms: Vietnam Viet-Nam war War
+    title_terms: Vietnam Viet-Nam Southeast Asia Cambodia
+  gulf_war:
+    from: 08-02-1990
+    to: 06-30-1991
+    any_terms: Iraq Kuwait Saddam Gulf war War
+    title_terms: Iraq Kuwait Persian Gulf Saddam
+  iraq_afghanistan:
+    from: 09-11-2001
+    to: 08-31-2021
+    any_terms: Iraq Afghanistan terror terrorists Taliban war War
+    title_terms: Iraq Afghanistan Taliban terror terrorism September 11 Qaida
+
+# Each date range is split into calendar-year windows, and at most this many results pages
+# (100 results each) are fetched per window. Results come back in date order, so capping per
+# window (not per conflict) keeps long conflicts covered across their whole span.
+max_pages_per_year: 2

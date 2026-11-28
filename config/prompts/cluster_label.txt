@@ -1,0 +1,12 @@
+Below are passages that were grouped together by a clustering algorithm. They come from different texts and genres related to war.
+
+Identify the shared THEME: what these passages collectively express about war (stance or underlying idea), not merely their shared subject.
+
+Return JSON with these keys:
+- "label": a short theme name, 2 to 5 words
+- "description": one sentence describing the theme
+- "coherence": an integer from 1 to 5 for how strongly the passages share this theme (5 = all clearly share it)
+- "outliers": a list of passage numbers that do not fit
+
+Passages:
+{passages}

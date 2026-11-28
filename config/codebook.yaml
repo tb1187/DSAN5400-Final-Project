@@ -1,0 +1,146 @@
+# Stance + theme codebook. Shared by human annotators AND the LLM classifier/judge, so both
+# use identical definitions. Keys must match the Stance and Theme enums in
+# src/warthemes/schema.py (checked by tests/test_schema.py).
+#
+# DRAFT v0.2: discuss as a team, then add 1-2 REAL example passages per entry (from the dev
+# split only) before labeling starts. Bump `version` whenever a definition changes, and
+# record which version each labeling round used.
+#
+# Primary corpus: presidential speeches. Other genres are a secondary comparison and use
+# the same codebook.
+
+version: 0.2
+
+# ---------------------------------------------------------------------------------------
+# AXIS 1: STANCE. The passage's position on the war it discusses.
+# ---------------------------------------------------------------------------------------
+stances:
+  pro:
+    definition: >
+      Supports entering, continuing, or escalating the war, or presents the war effort
+      as right and worth its costs.
+    cues: [calls to fight or persevere, defending the decision to go to war, confidence in victory]
+    examples: []
+
+  anti:
+    definition: >
+      Opposes the war or its continuation, or presents the war as wrong, mistaken,
+      or not worth its costs.
+    cues: [calls to withdraw, criticism of the decision, emphasis on waste or deception]
+    examples: []
+
+  neutral:
+    definition: >
+      Takes no evident position on whether the war should be fought: factual updates,
+      logistics, procedural statements.
+    cues: [casualty or troop figures stated without evaluation, administrative details]
+    examples: []
+
+  mixed:
+    definition: >
+      Clearly expresses BOTH support and reservation, with neither dominating.
+      Use sparingly; most passages lean one way.
+    cues: ["we must fight, but at terrible cost and with doubts about the purpose"]
+    examples: []
+
+stance_rules:
+  - Judge the stance toward the war being discussed, not toward war in general. A president
+    calling a war "a just war that will bring lasting peace" is pro, even though peace is mentioned.
+  - Seeking an honorable END to a war while defending having fought it (e.g. "peace with
+    honor") is pro. Arguing the war should end because it was a mistake is anti.
+  - Mourning the dead is not by itself anti. If the grief is used to honor the cause, label it
+    pro; if it is used to question the cause, label it anti; if neither, neutral.
+  - If the passage does not discuss a war at all, use neutral and theme "other".
+
+# ---------------------------------------------------------------------------------------
+# AXIS 2: THEME. How the passage frames war: the main idea it uses.
+# Any theme can occur with any stance, though some pairings are much more common.
+# ---------------------------------------------------------------------------------------
+themes:
+  justification:
+    definition: >
+      Reasons the war is necessary or legitimate: threats, attacks, treaty obligations,
+      defense of principles, strategic aims.
+    typical_stance: pro
+    includes: [declarations of war, "we did not seek this conflict", defending democracy/freedom]
+    excludes: [appeals to national pride without an argument -> glory_patriotism]
+    examples: []
+
+  glory_patriotism:
+    definition: >
+      War or service presented as heroic, glorious, or a source of national pride and
+      identity. Celebratory in tone.
+    typical_stance: pro
+    includes: [praise of valor, celebration of victory, national greatness]
+    excludes: [solemn honoring of the dead -> sacrifice_duty]
+    examples: []
+
+  sacrifice_duty:
+    definition: >
+      Solemn focus on obligation and cost: service, honoring the fallen, the debt owed to
+      those who fought. Tone is solemn, not celebratory.
+    typical_stance: pro or neutral
+    includes: [memorial and funeral addresses, gratitude to veterans, "they gave their lives"]
+    excludes: [focus on the suffering itself -> trauma_aftermath]
+    examples: []
+
+  unity_resolve:
+    definition: >
+      Calls for national unity, endurance, or perseverance through hardship; asking the
+      public to stand together and see the effort through.
+    typical_stance: pro
+    includes: [rallying the home front, "we will not waver", appeals across party lines]
+    excludes: [reasons for the war -> justification]
+    examples: []
+
+  peace_reconciliation:
+    definition: >
+      Focus on ending the war, negotiating peace, healing divisions, or rebuilding
+      relations with former enemies.
+    typical_stance: pro, neutral, or anti (depends on how the war itself is judged; see stance_rules)
+    includes: [armistice announcements, "with malice toward none", postwar reconstruction]
+    excludes: []
+    examples: []
+
+  anti_war_futility:
+    definition: >
+      War presented as pointless, mistaken, wasteful, or deceptive; criticism of those who
+      start, prolong, or profit from it.
+    typical_stance: anti
+    includes: [admissions of mistakes, critiques of escalation, inequity in who fights]
+    excludes: [grief without critique -> trauma_aftermath]
+    examples: []
+
+  trauma_aftermath:
+    definition: >
+      Physical or psychological suffering caused by war, on soldiers, civilians, or
+      families, as the main focus.
+    typical_stance: neutral or anti
+    includes: [wounded veterans, grieving families, care for returning soldiers]
+    excludes: [suffering used mainly to honor the cause -> sacrifice_duty]
+    examples: []
+
+  neutral_report:
+    definition: >
+      Factual description of military or diplomatic events with no evident framing.
+    typical_stance: neutral
+    includes: [troop movements, operational updates, casualty figures]
+    excludes: []
+    examples: []
+
+  other:
+    definition: >
+      None of the above, or not meaningfully about war (common in long speeches that cover
+      many topics). Add a note saying why.
+    typical_stance: neutral
+    includes: [domestic policy segments, ceremonial openings]
+    excludes: []
+    examples: []
+
+annotation_rules:
+  - Label stance and theme independently. Decide the stance first, then the theme.
+  - Judge what the passage says, not what you know about the speaker, the document as a
+    whole, or how the war turned out.
+  - Put the dominant theme in `theme`; put a clearly present second theme in `secondary_theme`.
+  - "confidence: 3 = clear, 2 = probable, 1 = guess."
+  - Label blind to year and speaker where possible (the labeling sheet shows passage text only).

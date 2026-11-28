@@ -1,0 +1,42 @@
+# Experiment settings. A frozen copy is saved into each results/runs/<run_id>/.
+seed: 42
+split: dev                     # evaluate on dev while iterating; switch to test for final numbers
+
+segmentation:
+  min_words: 40                # drop fragments shorter than this
+  target_words: 250            # chunk size for prose genres (speech, novel, news)
+  max_words: 400
+  whole_text_genres: [poem, song]   # kept whole unless longer than max_words
+  max_passages_per_doc: 30     # cap so long novels don't dominate clusters
+
+vectorizers:
+  - name: tfidf
+    max_features: 20000
+    ngram_range: [1, 2]
+  - name: embed
+    model: sentence-transformers/all-mpnet-base-v2
+  - name: llm_theme
+    prompt: config/prompts/theme_statements.txt
+    embed_model: sentence-transformers/all-mpnet-base-v2
+
+reduction:
+  method: umap
+  n_components: 10
+  n_neighbors: 15
+  min_dist: 0.0
+  metric: cosine
+
+clustering:
+  # Run every vectorizer with the SAME clustering settings so representation is the only variable.
+  - method: kmeans
+    k: from_codebook           # k = number of themes in codebook.yaml
+  - method: hdbscan
+    min_cluster_size: 8
+
+labeling:
+  prompt: config/prompts/cluster_label.txt
+  passages_per_cluster: 8
+
+llm:
+  model: ${LLM_MODEL}
+  temperature: 0

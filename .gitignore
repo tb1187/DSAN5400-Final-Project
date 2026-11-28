@@ -1,0 +1,22 @@
+# Data that is large, regenerable, or may be copyrighted
+data/raw/*
+!data/raw/.gitkeep
+# selection decisions (titles + URLs only) are shared, not ignored
+!data/raw/presidency/
+data/raw/presidency/*
+!data/raw/presidency/candidates.csv
+data/cache/llm/*
+!data/cache/llm/.gitkeep
+results/runs/*
+!results/runs/.gitkeep
+
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
