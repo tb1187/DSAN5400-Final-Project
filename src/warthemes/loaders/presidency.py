@@ -468,10 +468,13 @@ class PresidencyLoader(Loader):
 
     def load(self) -> Iterator[Document]:
         todo = self.read_candidates().query("include == '1'")
+        missing = [u for u in todo["url"] if not (self.html_dir / url_to_filename(u)).exists()]
+        if missing:
+            print(f"  [missing] {len(missing)} of {len(todo)} included pages aren't downloaded "
+                  f"(e.g. {missing[0]}); run `python -m warthemes.loaders.presidency download`")
         for row in todo.itertuples():
             path = self.html_dir / url_to_filename(row.url)
             if not path.exists():
-                print(f"  [missing] {row.url} (run download)")
                 continue
             try:
                 doc = self.parse_to_document(path.read_text(encoding="utf-8"), row.url, row.conflict)
