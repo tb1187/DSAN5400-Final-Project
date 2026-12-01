@@ -1,0 +1,61 @@
+passage_id,stance,theme,secondary_theme,confidence,annotator,notes
+presidency_202167::002,neutral,other,,3,gpt-6.2-sol,"The passage focuses on constitutional obligations, enforcement of the fugitive slave clause, and legal safeguards. The closing warning about secession identifies a crisis but neither takes a position on fighting nor rallies the public behind a war effort."
+presidency_202171::001,mixed,justification,,2,gpt-6.2-sol,Lincoln prays for the war to end quickly but accepts that its continuation could be righteous as divine judgment for slavery. That tension supports a mixed stance. The dominant theme is the war’s moral and theological justification; the hope for peace is secondary.
+presidency_202175::012,neutral,neutral_report,,2,gpt-6.2-sol,"The passage mainly reports wartime effects on pensions and relations with tribal nations. The pension recommendation is administrative, and the expectation that Federal troops will restore prior relations suggests support for a local outcome without making a case for continuing the war."
+presidency_202175::015,neutral,other,,3,gpt-6.2-sol,The passage takes no position on whether the war should be fought. It proposes emancipation and colonization policies in response to the confiscation act rather than reporting military or diplomatic events.
+presidency_202184::001,neutral,other,,3,gpt-6.2-sol,"The passage reports on maritime jurisdiction, navigation dues, and claims arbitration. Although factual and diplomatic in tone, it does not discuss a war, so the codebook specifies 'other' rather than 'neutral_report'."
+presidency_202184::006,neutral,other,,3,human_consensus,
+presidency_202184::018,neutral,peace_reconciliation,,3,gpt-6.2-sol,"The passage endorses a flexible plan for pardons and state reconstruction, not the decision to fight or continue the war. Restoring rights and political institutions is the central focus, supporting the unanimous reconciliation label."
+presidency_202188::003,neutral,neutral_report,,2,gpt-6.2-sol,"The passage takes no position on whether the war should be fought. The port reopenings and blockade are substantive wartime administrative updates, favoring neutral_report over other despite the separate recommendation on slave traders."
+presidency_202188::005,neutral,other,,2,human_consensus,
+presidency_205329::004,pro,justification,,3,human_consensus,
+presidency_205329::024,neutral,other,,3,gpt-6.2-sol,"The passage calls the merchant marine necessary for national defense, not the war with Spain necessary or justified. Its main focus is a proposal for yellow fever research and prevention, with the occupation providing context for that public health recommendation."
+presidency_205329::027,neutral,other,,3,human_consensus,
+presidency_206603::000,neutral,peace_reconciliation,,3,gpt-6.2-sol,Wilson reports the belligerents’ replies and advocates a negotiated settlement and lasting international cooperation. He notes the danger to neutral nations but takes no position on whether the belligerents were right to fight or should keep fighting.
+presidency_206603::008,neutral,peace_reconciliation,,3,gpt-6.2-sol,"The passage proposes a framework for lasting peace through self-determination, collective security, and arms restraint. It rejects aggression but allows a role for military forces in maintaining order, and it takes no position on whether a particular war should be fought or continued."
+presidency_206612::002,pro,unity_resolve,,3,gpt-6.2-sol,The passage rallies the home front by presenting civilian workers and soldiers as part of the same war effort. Its patriotic praise helps mobilize workers rather than making heroism or national glory the main theme.
+presidency_207603::002,pro,glory_patriotism,,3,human_consensus,
+presidency_207605::006,neutral,other,,3,gpt-6.2-sol,"The opening praises farmers’ wartime service without taking a position on whether the war should have been fought. That praise sets up the main focus: domestic proposals to increase agricultural production and improve rural life, not a sustained tribute to wartime sacrifice or duty."
+presidency_207605::013,neutral,other,,3,gpt-6.2-sol,"The passage uses the war’s devastation to argue for collective bargaining and humane working conditions, without taking a position on whether the war should have been fought. “Industrial peace” refers to labor relations, not reconciliation between wartime adversaries."
+presidency_209416::000,anti,unity_resolve,,2,gpt-6.2-sol,"The speaker explicitly seeks to keep Americans out of the prospective war, without endorsing entry or rejecting force in all circumstances. The analogy to the banking crisis rallies Americans to face the new threat with shared courage and realism; it does not make a case for fighting or call for negotiated peace."
+presidency_209748::000,pro,neutral_report,,2,gpt-6.2-sol,"Plans to intensify what the speaker calls a successful attack support the unanimous pro label. The passage mainly reports Allied consultations, troop deployments, and broadcast logistics to illustrate the war’s global scale. It describes coordination without calling for unity or perseverance."
+presidency_209748::004,pro,unity_resolve,,3,gpt-6.2-sol,"The unanimous pro stance is supported by the speaker’s confidence in total victory. The military and diplomatic updates emphasize Allied agreement and a shared determination to win, rather than simply reporting events."
+presidency_209991::005,pro,unity_resolve,,2,human_consensus,
+presidency_210437::008,neutral,other,,3,gpt-6.2-sol,"The speaker rejects excessive rearmament as a jobs policy because it can lead to dictatorship and war, but takes no position on whether a war should be fought. The passage chiefly advocates civilian job creation and economic recovery, especially for young people."
+presidency_213155::000,pro,justification,,3,human_consensus,
+presidency_213749::003,pro,justification,,3,human_consensus,
+presidency_213749::009,pro,unity_resolve,,3,human_consensus,
+presidency_213831::000,pro,justification,,3,human_consensus,
+presidency_230394::000,pro,justification,,3,human_consensus,
+presidency_230394::004,pro,justification,,3,human_consensus,
+presidency_230990::009,pro,unity_resolve,,3,human_consensus,
+presidency_231465::008,pro,justification,,2,human_consensus,
+presidency_231817::000,neutral,peace_reconciliation,,3,gpt-6.2-sol,"The speaker praises South Korea’s military courage without arguing that the war was right, wrong, or worth its costs. The devastation figures support the call for post-truce reconstruction aid, the passage’s main focus."
+presidency_231826::001,pro,justification,,2,human_consensus,
+presidency_231882::004,pro,unity_resolve,,2,gpt-6.2-sol,"The speaker endorses the U.S. course in Korea as a defense of freedom against aggression. That provides a secondary justification, but the dominant theme is the free world's shared resolve, illustrated by Berlin and Korea and sustained by trade and bipartisan cooperation."
+presidency_231882::006,neutral,other,,3,human_consensus,
+presidency_231882::011,neutral,other,,2,human_consensus,
+presidency_232206::018,pro,neutral_report,,3,gpt-6.2-sol,"The passage supports continuing the Pacific war, but its primary purpose is to report campaign plans and production changes. The forceful language describes military operations rather than urging the public to unite or persevere."
+presidency_236813::000,pro,peace_reconciliation,,2,human_consensus,
+presidency_236813::004,pro,peace_reconciliation,,2,gpt-6.2-sol,"The passage centers on why a bombing halt became possible and what conditions the Paris talks had to meet. Self-determination justifies U.S. involvement, but here it chiefly explains why South Vietnam must participate in negotiations. The halt limits the war without repudiating it, consistent with the unanimous pro stance."
+presidency_237536::003,pro,justification,,3,human_consensus,
+presidency_240027::001,pro,justification,,1,human_consensus,
+presidency_240027::011,pro,justification,,3,gpt-6.2-sol,"The unanimous pro stance is preserved: withdrawal is conditional, and the speaker defends using force if remaining troops are endangered. Withdrawal sets the context, but the main point is why a military response would be justified, not how to negotiate peace."
+presidency_240027::014,anti,peace_reconciliation,,2,gpt-6.2-sol,"The speaker repeatedly calls for ending the war to save lives and prevent future conflicts. He favors a particular way of ending it, but does not defend entering or continuing the war in this passage. The unanimous peace_reconciliation theme is preserved."
+presidency_265476::003,pro,glory_patriotism,,3,human_consensus,
+presidency_265756::000,pro,justification,,3,human_consensus,
+presidency_265956::000,pro,justification,,3,human_consensus,
+presidency_265956::004,neutral,other,,3,human_consensus,
+presidency_265956::005,neutral,other,,3,human_consensus,
+presidency_265956::009,pro,sacrifice_duty,,2,gpt-6.2-sol,"The speaker endorses the Gulf effort as a responsibility to confront dictators and secure a lasting peace. That rationale supports a pro stance, but the primary war theme is gratitude for volunteers and the nation's duty to match their commitment."
+presidency_265956::011,pro,justification,,3,human_consensus,
+presidency_287174::012,neutral,peace_reconciliation,,2,gpt-6.2-sol,"The passage treats military force as one tool among several but does not explicitly endorse or oppose continuing a war. Its emphasis on diplomacy, disarmament, and repairing relations to break a cycle of conflict fits peace and reconciliation better than justification."
+presidency_304972::010,neutral,other,,3,gpt-6.2-sol,"Jackson neither endorses nor opposes the fighting between Mexico and Texas. He uses military developments to argue for caution about U.S. recognition of Texas, so the focus is diplomatic policy rather than a factual report or a justification for war."
+presidency_304972::015,pro,justification,,2,human_consensus,
+presidency_304972::018,pro,justification,,3,gpt-6.2-sol,"The speaker asks Congress to authorize U.S. military intervention, citing Spain’s failure to end the conflict, humanitarian need, and endangered American interests. Ending hostilities is the stated goal, but the passage primarily argues why intervention is necessary."
+presidency_304972::019,pro,justification,,2,human_consensus,
+presidency_304982::002,pro,justification,,3,human_consensus,
+presidency_317821::006,pro,peace_reconciliation,,3,gpt-6.2-sol,Calling the troops “crusaders” for a cause endorses the purpose for which they fought. That retrospective justification supports the passage’s main appeal: making the League of Nations the keystone of the peace settlement.
+presidency_342174::000,pro,glory_patriotism,,2,gpt-6.2-sol,"The passage chiefly celebrates Union victories by linking them to Independence Day. Casting the rebellion as an attack on human equality gives the Union cause a moral justification, but it mainly explains why the victories are worth celebrating."
+presidency_349529::002,anti,peace_reconciliation,,2,gpt-6.2-sol,"Biden commits to ending U.S. participation in the war, rather than merely reporting troop movements. The focus is on a coordinated withdrawal under a diplomatic agreement, not on arguing that the war was futile or mistaken."
+presidency_349529::006,anti,anti_war_futility,,2,gpt-6.2-sol,"The opening argues against staying without a convincing reason. The casualty counts and families’ grief give that argument weight, though the sustained focus on suffering makes trauma_aftermath a close alternative."
