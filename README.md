@@ -34,7 +34,8 @@ Run the scripts in order. Each reads/writes files under `data/` or `results/`.
 | 3 | `scripts/03_sample_for_labeling.py` | `data/labels/annotator_*.csv` templates |
 | 4 | `scripts/04_run_experiment.py` | `results/runs/<run_id>/` |
 | 5 | `scripts/05_evaluate.py` | `results/runs/<run_id>/metrics.json` |
-| 6 | `scripts/06_timeline.py` | `results/runs/<run_id>/figures/` |
+| 6 | `scripts/06_timeline.py` | `results/figures/` (stance and theme by conflict) |
+| 7 | `scripts/07_model_scores.py` | `results/figures/model_scores.{png,csv}` |
 
 ### Collecting presidential speeches
 

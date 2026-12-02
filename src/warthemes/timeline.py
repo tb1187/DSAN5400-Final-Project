@@ -56,10 +56,8 @@ def plot_share(share: pd.DataFrame, path) -> None:
 
 # ---------------------------------------------------------------- stance timeline
 
-CONFLICT_NAMES = {
-    "civil_war": "Civil War", "spanish_american": "Spanish-\nAmerican", "wwi": "WWI", "wwii": "WWII",
-    "korea": "Korea", "vietnam": "Vietnam", "gulf_war": "Gulf War", "iraq_afghanistan": "Iraq/\nAfghanistan",
-}
+CONFLICT_SHORT = {"civil_war": "Civil War", "spanish_american": "Sp.-Am.", "wwi": "WWI", "wwii": "WWII",
+                  "korea": "Korea", "vietnam": "Vietnam", "gulf_war": "Gulf", "iraq_afghanistan": "Iraq/Afg."}
 # diverging pair (pro / anti) with a neutral gray between them; see the dataviz reference palette
 STANCE_STYLE = {"pro": ("#257de0", "Pro"), "neutral": ("#8a8a8a", "Neutral"), "anti": ("#ec4647", "Anti")}
 INK, INK_2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
@@ -104,11 +102,7 @@ def plot_stance_timeline(table: pd.DataFrame, path, title: str, subtitle: str) -
                     fontsize=10, color=INK, annotation_clip=False)
 
     meta = table.drop_duplicates("conflict").set_index("conflict").loc[conflicts]
-    ax.set_xticks(x, [f"{CONFLICT_NAMES[c]}\n{meta.at[c, 'years']}" for c in conflicts], fontsize=9.5, color=INK)
-    for i, c in enumerate(conflicts):  # sample size under each conflict, so thin cells are visible
-        ax.annotate(f"{meta.at[c, 'n_docs']} speeches\n{meta.at[c, 'n_passages']} passages",
-                    (i, 0), xytext=(0, -62), textcoords="offset points", ha="center", va="top",
-                    fontsize=7.5, color=INK_2, annotation_clip=False, linespacing=1.3)
+    ax.set_xticks(x, [f"{CONFLICT_SHORT[c]}\n{meta.at[c, 'years']}" for c in conflicts], fontsize=9.5, color=INK)
     ax.set_ylim(0, 100)
     ax.set_xlim(-0.4, len(conflicts) - 0.4)
     ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter())
@@ -123,9 +117,7 @@ def plot_stance_timeline(table: pd.DataFrame, path, title: str, subtitle: str) -
               bbox_to_anchor=(0, 1.0))
     fig.text(0.06, 0.955, title, fontsize=15, fontweight="bold", color=INK, ha="left")
     fig.text(0.06, 0.915, subtitle, fontsize=10, color=INK_2, ha="left")
-    fig.text(0.06, 0.02, "Years are the dates of the speeches in the corpus, not the dates of the war.",
-             fontsize=8, color=INK_2, ha="left")
-    fig.subplots_adjust(left=0.06, right=0.88, top=0.86, bottom=0.24)
+    fig.subplots_adjust(left=0.06, right=0.88, top=0.86, bottom=0.1)
     fig.savefig(path, facecolor="white")
     plt.close(fig)
 
@@ -140,8 +132,6 @@ THEME_NAMES = {
     "peace_reconciliation": "Peace & reconciliation", "neutral_report": "Neutral report",
     "anti_war_futility": "Anti-war / futility", "trauma_aftermath": "Trauma & aftermath",
 }
-CONFLICT_SHORT = {"civil_war": "CW", "spanish_american": "SA", "wwi": "WWI", "wwii": "WWII",
-                  "korea": "KOR", "vietnam": "VN", "gulf_war": "GULF", "iraq_afghanistan": "IRQ/AFG"}
 
 
 def theme_timeline_table(df: pd.DataFrame, themes=THEME_ORDER, n_boot: int = 2000, seed: int = 42) -> pd.DataFrame:
@@ -190,6 +180,6 @@ def plot_theme_small_multiples(table: pd.DataFrame, path, title: str, subtitle: 
     fig.text(0.04, 0.93, subtitle, fontsize=10, color=INK_2, ha="left")
     if footnote:
         fig.text(0.04, 0.02, footnote, fontsize=8, color=INK_2, ha="left")
-    fig.subplots_adjust(left=0.05, right=0.98, top=0.85, bottom=0.14, hspace=0.35, wspace=0.12)
+    fig.subplots_adjust(left=0.05, right=0.98, top=0.85, bottom=0.1, hspace=0.35, wspace=0.12)
     fig.savefig(path, facecolor="white")
     plt.close(fig)

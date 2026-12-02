@@ -18,7 +18,7 @@ Writes PNGs and the plotted numbers (CSV, the table view) to results/figures/.
 import pandas as pd
 
 from warthemes import DATA_DIR, RESULTS_DIR
-from warthemes.timeline import (CONFLICT_SHORT, THEME_ORDER, plot_stance_timeline, plot_theme_small_multiples,
+from warthemes.timeline import (THEME_ORDER, plot_stance_timeline, plot_theme_small_multiples,
                                  stance_timeline_table, theme_timeline_table)
 
 LABELS = DATA_DIR / "llm_labels" / "corpus_labels.csv"
@@ -28,15 +28,10 @@ OUT = RESULTS_DIR / "figures"
 def main() -> None:
     df = pd.read_csv(LABELS, keep_default_na=False)
     OUT.mkdir(parents=True, exist_ok=True)
-    n_mixed = int((df["stance"] == "mixed").sum())
-    note = f"{n_mixed} passages labeled mixed are counted but not drawn." if n_mixed else ""
     versions = {
-        "stance_all_passages": (df, "How presidents talk about the wars they lead: stance by conflict",
-                                f"All {len(df):,} speech passages. Shaded bands: 95% CI, resampling whole speeches. {note}"),
-        "stance_war_related": (df[df["theme"] != "other"],
-                               "Stance by conflict, passages about war only",
-                               f"{int((df['theme'] != 'other').sum()):,} passages (theme ≠ other). "
-                               f"Shaded bands: 95% CI, resampling whole speeches. {note}"),
+        "stance_all_passages": (df, "Stance by conflict", "All speech passages · bands: 95% CI"),
+        "stance_war_related": (df[df["theme"] != "other"], "Stance by conflict",
+                               "Passages about war · bands: 95% CI"),
     }
     for name, (sub, title, subtitle) in versions.items():
         table = stance_timeline_table(sub)
@@ -49,15 +44,8 @@ def main() -> None:
     war = df[df["theme"] != "other"]
     table = theme_timeline_table(war)
     table.to_csv(OUT / "theme_war_related.csv", index=False)
-    years = war.groupby("conflict")["year"].agg(["min", "max"])
-    key = " \u00b7 ".join(f"{CONFLICT_SHORT[c]} {years.at[c, 'min']}\u2013{str(years.at[c, 'max'])[-2:]}"
-                          for c in table["conflict"].unique())
-    plot_theme_small_multiples(
-        table, OUT / "theme_war_related.png",
-        "What presidents say about war: theme by conflict",
-        f"Share of the {len(war):,} war-related speech passages with each main theme. "
-        "Shaded bands: 95% CI, resampling whole speeches. Same scale in every panel.",
-        footnote=f"{key}  (years of the speeches in the corpus)")
+    plot_theme_small_multiples(table, OUT / "theme_war_related.png", "Theme by conflict",
+                               "Share of passages about war · bands: 95% CI")
     wide = table.pivot(index="conflict", columns="theme", values="share").loc[table["conflict"].unique(), THEME_ORDER]
     print(f"\ntheme_war_related  ({len(war)} passages)\n{(wide * 100).round(0).to_string()}")
     print(f"[ok] {OUT / 'theme_war_related.png'}")

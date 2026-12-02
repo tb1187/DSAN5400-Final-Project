@@ -1,3 +1,4 @@
+import pytest
 import pandas as pd
 
 from warthemes.timeline import bootstrap_share_ci, share_by_conflict
@@ -49,3 +50,17 @@ def test_theme_timeline_table_shares_sum_to_one_and_plot_renders(tmp_path):
     assert ((t["lo"] <= t["share"] + 1e-9) & (t["share"] <= t["hi"] + 1e-9)).all()
     plot_theme_small_multiples(t, tmp_path / "x.png", "t", "s", footnote="f")
     assert (tmp_path / "x.png").stat().st_size > 0
+
+
+def test_score_table_scores_every_source_on_gold(tmp_path):
+    from warthemes.model_scores import plot_scores, score_table
+    gold = pd.DataFrame({"passage_id": [f"p{i}" for i in range(6)], "doc_id": ["a", "a", "b", "b", "c", "c"],
+                         "stance": ["pro", "pro", "pro", "neutral", "neutral", "anti"]})
+    perfect = gold[["passage_id", "stance"]]
+    t = score_table(gold, {"Perfect": perfect}, targets=("stance",), n_boot=50)
+    assert set(t["source"]) == {"Perfect", "Always 'pro'"}
+    row = t.set_index(["source", "metric"])
+    assert row.at[("Perfect", "accuracy"), "value"] == 1.0 and row.at[("Always 'pro'", "accuracy"), "value"] == 0.5
+    with pytest.raises(ValueError, match="no stance label"):
+        score_table(gold, {"Partial": perfect.iloc[:3]}, targets=("stance",), n_boot=10)
+    plot_scores(t, tmp_path / "s.png", "t", "s")
