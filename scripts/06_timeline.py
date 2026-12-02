@@ -1,12 +1,46 @@
-"""Theme share by conflict (speeches only, then all genres where the conflict x genre
-cell is filled), using gold labels and cluster labels; save figures to the run folder.
+"""Stance over time: share of passages pro / neutral / anti per conflict, from the LLM
+classifier's labels (data/llm_labels/corpus_labels.csv), presidential speeches only.
 
-TODO(owner)
+Two versions:
+  stance_all_passages   every passage, including ones not about war (theme "other")
+  stance_war_related    passages about war only (theme != "other"); closer to the question,
+                        because 19th-century annual messages are mostly about other business
+
+    python scripts/06_timeline.py
+
+Writes PNGs and the plotted numbers (CSV, the table view) to results/figures/.
+95% CIs resample whole speeches within each conflict.
 """
+
+import pandas as pd
+
+from warthemes import DATA_DIR, RESULTS_DIR
+from warthemes.timeline import plot_stance_timeline, stance_timeline_table
+
+LABELS = DATA_DIR / "llm_labels" / "corpus_labels.csv"
+OUT = RESULTS_DIR / "figures"
 
 
 def main() -> None:
-    raise NotImplementedError
+    df = pd.read_csv(LABELS, keep_default_na=False)
+    OUT.mkdir(parents=True, exist_ok=True)
+    n_mixed = int((df["stance"] == "mixed").sum())
+    note = f"{n_mixed} passages labeled mixed are counted but not drawn." if n_mixed else ""
+    versions = {
+        "stance_all_passages": (df, "How presidents talk about the wars they lead: stance by conflict",
+                                f"All {len(df):,} speech passages. Shaded bands: 95% CI, resampling whole speeches. {note}"),
+        "stance_war_related": (df[df["theme"] != "other"],
+                               "Stance by conflict, passages about war only",
+                               f"{int((df['theme'] != 'other').sum()):,} passages (theme ≠ other). "
+                               f"Shaded bands: 95% CI, resampling whole speeches. {note}"),
+    }
+    for name, (sub, title, subtitle) in versions.items():
+        table = stance_timeline_table(sub)
+        table.to_csv(OUT / f"{name}.csv", index=False)
+        plot_stance_timeline(table, OUT / f"{name}.png", title, subtitle.strip())
+        wide = table.pivot(index="conflict", columns="stance", values="share").loc[table["conflict"].unique()]
+        print(f"\n{name}  ({len(sub)} passages)\n{(wide * 100).round(0).to_string()}")
+        print(f"[ok] {OUT / (name + '.png')}")
 
 
 if __name__ == "__main__":

@@ -28,3 +28,12 @@ def test_bootstrap_ci_brackets_point_estimate():
     assert list(ci["conflict"]) == ["wwi", "vietnam"]
     assert ((ci["lo"] <= ci["share"]) & (ci["share"] <= ci["hi"])).all()
     assert list(ci["n_docs"]) == [2, 2]
+
+
+def test_stance_timeline_table_has_every_stance_and_year_span():
+    from warthemes.timeline import stance_timeline_table
+    df = make_df().assign(year=lambda d: d["conflict"].map({"wwi": 1917, "vietnam": 1965}))
+    t = stance_timeline_table(df, n_boot=200)
+    assert set(t["stance"]) == {"pro", "neutral", "anti"} and len(t) == 6
+    assert t.set_index(["conflict", "stance"]).at[("vietnam", "anti"), "share"] == 0.75
+    assert set(t["years"]) == {"1917", "1965"}

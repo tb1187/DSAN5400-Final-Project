@@ -13,6 +13,8 @@
     python scripts/llm_label.py collect --run dev_v1
     # 4. compare with the hand labels (dev) the same way the baseline was scored
     python scripts/llm_label.py score --run dev_v1
+    # 5. one label per passage for the whole corpus, from runs with the same prompt
+    python scripts/llm_label.py combine --runs dev_v1 full_v1
 
     python scripts/llm_label.py status --run dev_v1
 
@@ -26,9 +28,9 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from warthemes import CONFIG_DIR, LABELS_DIR, PASSAGES_PATH
+from warthemes import CONFIG_DIR, DOCUMENTS_PATH, LABELS_DIR, PASSAGES_PATH
 from warthemes.classify import TARGETS, bootstrap_ci, score, training_labels
-from warthemes.io import passages_df
+from warthemes.io import passages_df, read_documents
 from warthemes.llm_classify import Run, agent_task, collect_labels, prepare_run, run_api
 
 
@@ -40,6 +42,11 @@ def human_labels(passages: pd.DataFrame) -> pd.DataFrame:
 def cmd_prepare(args, cfg) -> None:
     passages = passages_df(PASSAGES_PATH)
     passages = passages[passages["genre"].isin(args.genres)]
+    for name in args.exclude_run:  # e.g. reuse dev_v1's labels instead of relabeling
+        done = pd.read_csv(Run(name).dir / "labels.csv", dtype=str)["passage_id"]
+        before = len(passages)
+        passages = passages[~passages["passage_id"].isin(done)]
+        print(f"[exclude] {before - len(passages)} passages already labeled in run {name}")
     if args.labeled_only:
         passages = passages[passages["passage_id"].isin(human_labels(passages)["passage_id"])]
     elif args.split != "all":
@@ -113,6 +120,37 @@ def cmd_score(args, _cfg) -> None:
     print(f"\nwrote {run.dir / 'scores.json'} and disagreements.csv ({len(errors)} rows)")
 
 
+def cmd_combine(args, _cfg) -> None:
+    """Merge collected runs into one label per passage for the whole corpus."""
+    passages = passages_df(PASSAGES_PATH)
+    passages = passages[passages["genre"].isin(args.genres)]
+    frames = []
+    for name in args.runs:
+        run = Run(name)
+        m = run.manifest
+        if not m.get("collected", {}).get("complete"):
+            raise SystemExit(f"run {name} isn't fully collected; run `collect --run {name}` first")
+        frames.append(pd.read_csv(run.dir / "labels.csv", dtype=str, keep_default_na=False).assign(
+            run=name, prompt_template_hash=m["prompt_template_hash"], codebook_hash=m["codebook_hash"]))
+    labels = pd.concat(frames, ignore_index=True)
+    if labels[["prompt_template_hash", "codebook_hash"]].drop_duplicates().shape[0] != 1:
+        raise SystemExit("these runs used different prompts or codebooks; they can't be combined")
+    dup = labels["passage_id"].duplicated(keep=False)
+    if dup.any():
+        raise SystemExit(f"passages labeled in more than one run: {sorted(set(labels[dup].passage_id))[:5]}")
+    missing = sorted(set(passages["passage_id"]) - set(labels["passage_id"]))
+    if missing:
+        raise SystemExit(f"{len(missing)} passages have no label, e.g. {missing[:5]}")
+    authors = pd.DataFrame([{"doc_id": d.doc_id, "president": d.author} for d in read_documents(DOCUMENTS_PATH)])
+    passages = passages.merge(authors, on="doc_id", how="left")
+    out = passages[["passage_id", "doc_id", "conflict", "year", "president", "party", "split"]].merge(
+        labels.drop(columns=["prompt_template_hash", "codebook_hash"]), on="passage_id", validate="one_to_one")
+    path = Run(args.runs[0]).dir.parent / args.out
+    out.to_csv(path, index=False)
+    print(f"[ok] {len(out)} passages -> {path}")
+    print(pd.crosstab(out["conflict"], out["stance"], normalize="index").round(2).to_string())
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -124,6 +162,11 @@ def main() -> None:
     p.add_argument("--genres", nargs="+", default=["speech"])
     p.add_argument("--batch-size", type=int)
     p.add_argument("--description", default="")
+    p.add_argument("--exclude-run", nargs="*", default=[], help="skip passages labeled in these runs")
+    c = sub.add_parser("combine")
+    c.add_argument("--runs", nargs="+", required=True)
+    c.add_argument("--genres", nargs="+", default=["speech"])
+    c.add_argument("--out", default="corpus_labels.csv")
     for name in ("status", "api", "collect", "score", "agent-task"):
         s = sub.add_parser(name)
         s.add_argument("--run", required=True)
@@ -139,7 +182,8 @@ def main() -> None:
     elif args.cmd == "agent-task":
         print(agent_task(Run(args.run), args.batch))
     else:
-        {"prepare": cmd_prepare, "status": cmd_status, "collect": cmd_collect, "score": cmd_score}[args.cmd](args, cfg)
+        {"prepare": cmd_prepare, "status": cmd_status, "collect": cmd_collect, "score": cmd_score,
+         "combine": cmd_combine}[args.cmd](args, cfg)
 
 
 if __name__ == "__main__":
