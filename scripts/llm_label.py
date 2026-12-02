@@ -90,9 +90,12 @@ def cmd_score(args, _cfg) -> None:
     gold = (df.label_source == "gold").to_numpy()
     out = {}
     for t in TARGETS:
-        allm = score(df[t], df[f"{t}_llm"])
-        allm["ci95"] = {k: bootstrap_ci(df[t], df[f"{t}_llm"], df.doc_id, k) for k in ("accuracy", "macro_f1")}
-        goldm = score(df[t][gold], df[f"{t}_llm"][gold])
+        # macro-F1 averages over the classes humans actually used; a class only the LLM
+        # predicted (e.g. one stray "mixed") still counts as errors but isn't a 0-F1 class
+        human_classes = sorted(set(df[t]))
+        allm = score(df[t], df[f"{t}_llm"], labels=human_classes)
+        allm["ci95"] = {k: bootstrap_ci(df[t], df[f"{t}_llm"], df.doc_id, k, labels=human_classes) for k in ("accuracy", "macro_f1")}
+        goldm = score(df[t][gold], df[f"{t}_llm"][gold], labels=sorted(set(df[t][gold])))
         out[t] = {"all_labeled": allm, "gold_only": goldm}
         lo, hi = allm["ci95"]["macro_f1"]
         print(f"\n{t.upper()}")

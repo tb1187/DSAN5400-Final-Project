@@ -1,0 +1,301 @@
+passage_id,stance,theme,secondary_theme,confidence,rationale,batch
+presidency_213831::001,pro,justification,unity_resolve,3,"Defends the military operation ('We did not ask for this mission, but we will fulfill it') with reasons of threat and defending freedom, plus confidence in winning.",batch_000
+presidency_213749::008,pro,unity_resolve,,2,Repeated 'we will come together' and 'determined and strong' rally the nation behind the struggle against terror.,batch_000
+presidency_231826::005,neutral,other,,2,"Discusses defense budgeting and 'magic numbers' of forces, not support for or opposition to a war.",batch_000
+presidency_304972::001,neutral,trauma_aftermath,neutral_report,2,Describes the devastation of the Cuban revolution ('people perishing by tens of thousands') and its effects on the US without taking a position on intervening.,batch_000
+presidency_265243::002,pro,justification,unity_resolve,3,"Defends sending forces ('our cause is right', 'aggression must and will be checked') and vows America will not be intimidated.",batch_000
+presidency_265956::011,pro,justification,unity_resolve,3,"Gives reasons 'we had to stop Saddam now' and oil security, and praises national unity of purpose.",batch_000
+presidency_304982::000,neutral,neutral_report,,3,Procedurally transmits diplomatic correspondence on the severance of relations with Spain without evaluation.,batch_000
+presidency_231882::006,neutral,other,,3,About government reorganization and Congress-President relations; not about war.,batch_000
+presidency_210437::001,neutral,justification,,1,"Argues against isolation ('this war is none of our business') while assuring no troops will be sent, so no clear position on fighting.",batch_000
+presidency_207605::015,neutral,other,glory_patriotism,2,Mainly about postwar domestic labor unrest and orderly reform; the brief praise of soldiers' courage is secondary.,batch_000
+presidency_230990::009,pro,unity_resolve,,3,Asks every citizen to 'pitch in and work together' for military needs and condemns hoarding and profiteering.,batch_000
+presidency_354015::009,pro,peace_reconciliation,trauma_aftermath,2,"Calls for guaranteeing the peace so the war's 'attempt to emancipate the world' is not wasted, invoking the burden on homes.",batch_000
+presidency_205329::027,neutral,other,,3,Patent Office receipts and forest reserves; not about war.,batch_000
+presidency_202188::013,neutral,neutral_report,sacrifice_duty,2,"Reports pension figures for invalid soldiers and widows without evaluation, then turns to domestic matters.",batch_000
+presidency_304972::006,neutral,peace_reconciliation,,2,"Seeks an armistice and 'immediate termination of the war' in Cuba as a neutral mediator, without judging the war's cause.",batch_000
+presidency_240027::000,neutral,neutral_report,,2,"Introduces the Vietnam questions and lists facts (31,000 killed, 540,000 troops) without yet taking a position.",batch_000
+presidency_342170::000,pro,unity_resolve,,2,"Celebrates holding an election during the rebellion as proof the loyal Union is 'sound' and strong, with more men than when the war began.",batch_000
+presidency_202175::015,neutral,other,,2,Proposes provision and colonization for persons freed under the confiscation act; a domestic policy matter rather than the war itself.,batch_000
+presidency_269081::005,pro,justification,neutral_report,2,"Orders 4,000 more troops to Anbar and vows to destroy networks attacking US forces, citing Al Qaida's threat.",batch_000
+presidency_238176::023,pro,peace_reconciliation,unity_resolve,3,Offers reconstruction and peace talks but insists 'we will stand firm in Vietnam' toward an honorable peace.,batch_000
+presidency_213749::000,pro,unity_resolve,,3,'Our grief has turned to anger and anger to resolution' and praise of bipartisan unity rally the nation to defend freedom.,batch_000
+presidency_238176::024,pro,unity_resolve,sacrifice_duty,3,Calls for full support of fighting men and asks the nation to endure a time of testing and sacrifice.,batch_000
+presidency_240027::001,pro,justification,,3,Rejects immediate withdrawal for a 'greater obligation' to peace and freedom and begins explaining why the US is involved.,batch_000
+presidency_202175::002,neutral,neutral_report,,2,"Administrative recommendations: a military railroad, commercial treaties, and compensation for a ship detained under the blockade.",batch_000
+presidency_202184::004,neutral,other,,2,Telegraph lines and the consular system; only incidental mention of the war.,batch_000
+presidency_269081::003,pro,justification,,2,"Defends the new strategy and argues it will succeed where earlier operations failed ('This time we'll have the force levels we need'), giving strategic reasons for continuing.",batch_001
+presidency_265756::000,pro,justification,unity_resolve,3,Announces the attack and justifies it by Iraq's aggression and exhausted diplomacy ('have no choice but to drive Saddam from Kuwait by force. We will not fail').,batch_001
+presidency_231643::003,anti,anti_war_futility,,2,"Presents the arms race as a wasteful burden ('Every gun that is made... signifies... a theft from those who hunger'), opposing militarization.",batch_001
+presidency_230394::000,pro,justification,,3,Defends being in Korea ('It is right for us to be in Korea now') with reasons about preventing a third world war and Communist aggression.,batch_001
+presidency_206612::005,pro,unity_resolve,sacrifice_duty,2,"Rallies workers, farmers and housewives to serve the war effort ('the life of the war depends upon him'), framed as patriotic duty.",batch_001
+presidency_287174::002,pro,justification,,2,"Describes ending Iraq responsibly and explains why more troops were sent to Afghanistan to defeat Al Qaida, supporting the war effort with strategic reasons.",batch_001
+presidency_304982::002,pro,justification,,3,"Resolution cites the abhorrent conditions in Cuba and the destroyed battleship as grounds for demanding Spain withdraw, legitimizing action.",batch_001
+presidency_265243::004,pro,justification,glory_patriotism,2,"Condemns Iraq's hostage-taking and aggression and pledges 'We will do whatever it takes to help them complete their mission', while praising the troops.",batch_001
+presidency_269081::009,pro,unity_resolve,sacrifice_duty,3,"Calls the cause 'noble and necessary' and asks for 'patience, sacrifice, and resolve... We can and we will prevail.'",batch_001
+presidency_207603::006,neutral,neutral_report,peace_reconciliation,2,"Factually describes wartime economic controls and their removal after the armistice, without evaluating the war.",batch_001
+presidency_202175::018,pro,neutral_report,sacrifice_duty,2,"Reports military gains and expresses confidence that 'the cause of the Union is advancing steadily', with a note of gratitude to General Scott.",batch_001
+presidency_209473::003,pro,justification,,3,"Rejects appeasement and a false peace, warning of invasion threats if the dictator nations win, arguing for resisting them.",batch_001
+presidency_231465::010,pro,justification,,1,"Urges moving 'full steam on the defense program' to deter aggression, supporting military preparedness with security reasons.",batch_001
+presidency_202175::001,pro,justification,,2,"Argues the Union, not disunion, assures peace and recommends ample defense measures against the insurgents, defending the Union's cause.",batch_001
+presidency_232206::019,pro,unity_resolve,neutral_report,2,Insists 'we must not slacken our support' for the final assault and pursues unconditional surrender of Japan.,batch_001
+presidency_230394::002,pro,justification,,3,"Presents the Korean attack as part of a Communist plan to conquer Asia, giving reasons to resist it.",batch_001
+presidency_231465::008,pro,justification,,2,"Calls for sending weapons to allies and increasing help against the Communist threat in Asia, supporting military buildup for joint defense.",batch_001
+presidency_287174::013,pro,justification,sacrifice_duty,2,Admits mistakes but defends America's fights as a 'noble struggle for freedom' that underwrote global security.,batch_001
+presidency_230990::001,pro,justification,,3,"Recounts the origins of the attack and calls it 'an act of raw aggression, without a shadow of justification', legitimizing the response.",batch_001
+presidency_207605::006,neutral,other,,3,Mostly domestic agricultural and rural policy recommendations; the war is mentioned only as background to the farmer's service.,batch_001
+presidency_202188::003,neutral,neutral_report,,2,"Reports diplomatic and commercial matters (Japan, opened ports, blockade, slave traders) without evaluating the war.",batch_001
+presidency_304972::015,pro,justification,sacrifice_duty,2,"Uses the Maine's destruction as 'impressive proof of a state of things in Cuba that is intolerable', building the case for action while mourning the dead.",batch_001
+presidency_206606::001,neutral,neutral_report,,2,Quotes Germany's diplomatic assurances on submarine warfare without the speaker's evaluation.,batch_001
+presidency_231826::001,pro,justification,,2,"Argues free nations must 'arm and be ready for the worst' against Soviet aggression, giving reasons for a sustainable defense.",batch_001
+presidency_202184::006,neutral,other,,3,"Treasury, consular taxation and banking law; not about war.",batch_001
+presidency_205329::007,pro,neutral_report,justification,2,"Mostly a narrative of operations (Manila, Cardenas, Cervera's squadron), with mild endorsement of decisive action toward 'a just and advantageous peace'.",batch_002
+presidency_265121::003,pro,justification,,3,"Defends deploying forces to Saudi Arabia as vital interest and 'wholly defensive', giving reasons for the action.",batch_002
+presidency_287174::011,pro,justification,unity_resolve,2,"Limits the commitment ('cannot be open ended') and stresses costs while continuing the fight against extremism; limiting while fighting is pro, framed around strategic aims.",batch_002
+presidency_230985::002,pro,neutral_report,glory_patriotism,2,"Reports the Berlin conference and Soviet entry into the war, with confident threat that 'the Japs... will not like them'.",batch_002
+presidency_202175::011,neutral,other,,3,Postal and land-office finances and District boundaries; the insurrection is mentioned only incidentally.,batch_002
+presidency_206013::000,pro,glory_patriotism,sacrifice_duty,2,"Thanksgiving for 'glorious achievements' and victory, with prayers for the fallen and for an honorable peace.",batch_002
+presidency_265956::001,pro,peace_reconciliation,justification,1,"Focus is the end of the cold war and building U.S.-Soviet cooperation, closing with a call for 'victory over tyranny and savage aggression'.",batch_002
+presidency_205329::001,pro,justification,,2,"Describes the ruinous Cuban war and the Maine's destruction by an external mine, building the case for intervention.",batch_002
+presidency_209991::004,pro,glory_patriotism,unity_resolve,2,"Praises merchant seamen 'serving magnificently' and 'great gallantry', and describes home-front war production.",batch_002
+presidency_209748::002,pro,peace_reconciliation,unity_resolve,2,Allied conferences planning 'the kind of world which alone can justify all the sacrifices of this war'; the focus is the postwar settlement and Allied unity.,batch_002
+presidency_230990::006,pro,justification,,3,Cites Communist aggression in Korea as the reason to send more men and build up the armed forces.,batch_002
+presidency_304972::003,anti,trauma_aftermath,anti_war_futility,1,"Main focus is the starvation of reconcentrados, and it condemns Spain's war measure as 'not civilized warfare; it was extermination'.",batch_002
+presidency_287174::012,neutral,peace_reconciliation,,1,"Argues for diplomacy, nonproliferation and values alongside military might, without taking a position for or against a specific war.",batch_002
+presidency_231817::002,neutral,peace_reconciliation,,2,Postwar aid to rebuild Korea; 'true peace means more than the simple absence of war'.,batch_002
+presidency_205329::010,pro,peace_reconciliation,,2,"Plans for postwar government of Cuba, replacing Spanish rule with a 'just, benevolent, and humane government'; this presents the war's outcome as rightful.",batch_002
+presidency_231882::011,neutral,other,,2,Government workers serving a common purpose; no war content.,batch_002
+presidency_236813::006,pro,unity_resolve,peace_reconciliation,3,Asks for 'steady determination... perseverance here at home' and a united voice behind the men in Vietnam while seeking peace.,batch_002
+presidency_202184::002,neutral,neutral_report,other,2,"Procedural matters on foreigners' rights and naturalized persons evading military duty during the civil war, without evaluation.",batch_002
+presidency_265956::014,pro,justification,unity_resolve,3,"'Our cause is just; our cause is moral; our cause is right' while acknowledging the cost, and closes by affirming united will.",batch_002
+presidency_237536::003,pro,justification,,3,Cites allied leaders and Communist activity in the region to argue that defending South Vietnam is necessary.,batch_002
+presidency_265756::001,pro,justification,,3,Announces air attacks and explains 'Why act now?' with Saddam's atrocities and weapons programs.,batch_002
+presidency_231882::004,pro,unity_resolve,justification,1,Presents Berlin and Korea as proof of 'the power of the free world... to defeat what is evil' and calls for free-world unity; it ends on trade.,batch_002
+presidency_254714::004,pro,justification,,3,Orders continued bombing of North Vietnam and gives three reasons for meeting the enemy's attack.,batch_002
+presidency_265956::005,neutral,other,,3,Economic and budget policy; not about war.,batch_002
+presidency_265476::000,pro,glory_patriotism,,3,"Celebrates Sumter's 'war heroes' and 'the most intense, most successful air assault in history' that crushed Saddam's war machine.",batch_002
+presidency_209991::005,pro,unity_resolve,neutral_report,2,Expresses confidence that 'we are getting ahead of our enemies in the battle of production' while discussing home-front mobilization of workers.,batch_003
+presidency_355903::001,pro,peace_reconciliation,justification,2,"Calls for resentments to cease now the war is over, while presenting the war as vindicating free government and ending slavery.",batch_003
+presidency_265121::004,pro,unity_resolve,sacrifice_duty,3,"Asks Americans to stand up for principle despite cost and to show 'unity of purpose', with prayers for the armed forces.",batch_003
+presidency_206603::008,neutral,peace_reconciliation,,2,Proposes principles for a peaceful world order and moderation of armaments without taking a position on fighting a war.,batch_003
+presidency_304972::019,pro,justification,,2,Says every effort has been exhausted and a failed ceasefire would be 'only another justification for our contemplated action'.,batch_003
+presidency_304972::005,neutral,neutral_report,trauma_aftermath,2,"Factual account of relief efforts for starving Cuban reconcentrados, with no position on war.",batch_003
+presidency_202175::017,pro,unity_resolve,neutral_report,2,"Reviews the war's progress 'plainly in the right direction', with border states rallying to the Union cause.",batch_003
+presidency_349529::002,neutral,peace_reconciliation,,2,"Announces an orderly, responsible withdrawal under an inherited agreement without arguing for or against the war itself.",batch_003
+presidency_232206::020,pro,unity_resolve,justification,3,Vows the nation 'will not relax' and will see the fight through to total victory over Japan.,batch_003
+presidency_231465::003,pro,justification,neutral_report,2,"Argues there is 'no choice except to build up our defenses' until the Soviets accept disarmament, then reports force and economic figures.",batch_003
+presidency_207620::003,pro,justification,,3,Advises Congress to declare war because Germany's wrongs 'cut to the very roots of human life' and submission is not an option.,batch_003
+presidency_287562::003,pro,justification,,2,Acknowledges nonviolence but concludes force is sometimes 'necessary but morally justified' against evil like Hitler and Al Qaida.,batch_003
+presidency_202167::002,neutral,other,,3,Discusses the fugitive slave clause and the oath of office; not about a war.,batch_003
+presidency_207603::011,neutral,other,,2,Fiscal recommendations on war-profit taxes and the naval programme with no stance on war.,batch_003
+presidency_202188::010,neutral,other,,3,"Administrative report on postal revenues, naval rank and Nevada statehood; not meaningfully about war.",batch_003
+presidency_240027::014,pro,peace_reconciliation,unity_resolve,2,"Wants to end the war in a way that prevents future wars and appeals to patriotism and courage, i.e. peace with honor.",batch_003
+presidency_264213::002,pro,justification,neutral_report,2,"Describes forces deployed to deter and defend and frames it as 'Iraq against the rest of the world', while seeking peaceful resolution.",batch_003
+presidency_264213::001,pro,justification,,3,Explains Iraq's invasion as a 'clear and rapidly escalating threat' and lays out the objectives of the response.,batch_003
+presidency_207603::009,neutral,peace_reconciliation,trauma_aftermath,2,"Urges aid to rebuild war-devastated Belgium and France, focusing on postwar reconstruction rather than the war's merits.",batch_003
+presidency_206612::002,pro,unity_resolve,glory_patriotism,3,Rallies industrial workers as a 'Service Army' equal to the men in the trenches in the fight for freedom.,batch_003
+presidency_207603::002,pro,glory_patriotism,,3,Celebrates the 'splendid courage' and 'final triumph' of the troops with pride.,batch_003
+presidency_240027::010,pro,peace_reconciliation,neutral_report,2,Plans withdrawal 'from strength and not from weakness' while keeping pressure on the enemy to negotiate.,batch_003
+presidency_349529::001,anti,anti_war_futility,,3,"Says reasons for staying are 'increasingly unclear' and the costly presence 'makes little sense', so it is time to end the war.",batch_003
+presidency_230845::000,pro,justification,neutral_report,3,"Orders forces to support Korea, citing communist armed invasion and defiance of the UN Security Council.",batch_003
+presidency_205329::026,neutral,neutral_report,,2,"Administrative details on postal service in occupied territory and naval construction, without evaluation.",batch_003
+presidency_205329::002,neutral,neutral_report,,2,Mostly a factual account of appropriations and war preparations ('details of the hurried preparation') with little evaluation of the war itself.,batch_004
+presidency_352279::005,anti,neutral_report,anti_war_futility,2,"Rejects 'endless military deployments' in favor of diplomacy, then reports evacuation operations in detail.",batch_004
+presidency_209991::001,pro,unity_resolve,,2,Expresses confidence in victory ('the inevitable result') and praises the common people's resistance to enemy propaganda.,batch_004
+presidency_304972::002,pro,justification,trauma_aftermath,2,"Lays out failed mediation and Spain's devastation of Cuba, building a case that the conflict demands action.",batch_004
+presidency_202188::005,neutral,other,,2,"Covers Canadian border relations, immigration and finances; war mentioned only in passing.",batch_004
+presidency_265956::004,neutral,other,,3,Domestic policy and economy; not about war.,batch_004
+presidency_231643::007,neutral,peace_reconciliation,,2,"Proposes disarmament agreements and a 'war' on poverty, with no position on fighting a specific war.",batch_004
+presidency_371767::000,pro,glory_patriotism,justification,2,Celebrates a 'short but decisive' war that 'gave new honors to American arms' and was waged for others' freedom.,batch_004
+presidency_213155::000,pro,justification,glory_patriotism,3,"Announces operations to 'disarm Iraq, to free its people, and to defend the world from grave danger' and praises troops' bravery.",batch_004
+presidency_265956::000,pro,justification,unity_resolve,3,"Defends the struggle against 'lawless aggression' and for a 'new world order', with the world standing as one.",batch_004
+presidency_342168::000,pro,glory_patriotism,,3,"Calls for cheers for Sheridan, Grant and the Union soldiers over good war news; celebratory.",batch_004
+presidency_287174::006,pro,justification,,3,"Announces 30,000 more troops and states the objectives and stakes ('security of our allies') of the war.",batch_004
+presidency_269081::002,pro,justification,neutral_report,2,"Commits more than 20,000 additional troops and explains why the new plan 'can work'; escalation is defended.",batch_004
+presidency_304972::012,neutral,other,,2,Legal-diplomatic discussion of the criteria for recognizing an insurgent state's independence; takes no position on war.,batch_004
+presidency_355903::004,neutral,peace_reconciliation,sacrifice_duty,2,Advises returning soldiers on postwar conduct and to abstain from 'revengeful feelings' between races; no position on the war.,batch_004
+presidency_231684::020,neutral,other,,3,Civil rights and District of Columbia governance; not about war.,batch_004
+presidency_265121::001,pro,justification,,3,Sets out principles and stakes for opposing Iraq's invasion: 'we must resist aggression... Appeasement does not work.',batch_004
+presidency_255982::011,neutral,peace_reconciliation,,2,Argues for restoring aid to Turkey to advance reconciliation on Cyprus; no US war is supported or opposed.,batch_004
+presidency_240027::011,pro,peace_reconciliation,unity_resolve,2,Describes a conditional withdrawal while warning he 'shall not hesitate to take strong and effective measures'; seeks an end without conceding.,batch_004
+presidency_209991::009,pro,justification,,2,Argues for lowering the draft age so 'the sooner the war will be won' and reassures parents about training.,batch_004
+presidency_265476::002,pro,glory_patriotism,sacrifice_duty,3,Celebrates the home front as 'war heroes' and Sumter's 'sacrifice and its triumph' in Desert Storm.,batch_004
+presidency_232206::001,pro,neutral_report,glory_patriotism,2,"Mostly reports campaigns and force figures, with an intent to 'crush' Japan as Germany was crushed.",batch_004
+presidency_354015::003,neutral,glory_patriotism,,2,Expresses national pride that American soldiers are 'welcomed with acclaim'; takes no position on a war.,batch_004
+presidency_265243::008,pro,justification,glory_patriotism,2,"Calls for strong defense, praises a medic's bravery and restates the Gulf objectives as 'unchanged'.",batch_004
+presidency_329700::006,pro,justification,unity_resolve,2,Expands authority to 'fully and swiftly' wage battle and promises 'Retribution will be fast and powerful' as part of the strategy.,batch_004
+presidency_287562::005,mixed,justification,,1,"Holds that 'war is sometimes necessary' yet 'an expression of human folly' and argues force must follow standards to be legitimate, balancing support and reservation.",batch_005
+presidency_205329::009,neutral,sacrifice_duty,neutral_report,2,Commends the 'patriotism and devotion' of troops and the Red Cross and their 'gratitude of the nation' without arguing for or against the war.,batch_005
+presidency_202175::006,neutral,neutral_report,other,2,"Mostly administrative reports on chaplains, Navy organization and court vacancies, with only a passing note of 'naval renown'.",batch_005
+presidency_287174::000,pro,justification,,3,Aims to 'bring this war to a successful conclusion' and explains 'We did not ask for this fight' by recounting the attacks.,batch_005
+presidency_265956::012,pro,unity_resolve,sacrifice_duty,2,"Praises forces and families and celebrates that 'the international community is united' and allies share costs, supporting the war effort.",batch_005
+presidency_265476::001,pro,glory_patriotism,,3,"Celebratory welcome home ('how proud we are', 'No one... doubts us anymore') for heroes who 'helped liberate Kuwait'.",batch_005
+presidency_213749::003,pro,justification,,3,"Condemns the Taliban for sheltering terrorists and issues non-negotiable demands, warning they 'will share in their fate'.",batch_005
+presidency_207605::002,neutral,other,,3,Discusses postwar trade balances and tariffs; not about the war itself.,batch_005
+presidency_265243::009,pro,justification,unity_resolve,2,Calls the effort 'a cause larger than ourselves' and pledges to stop a 'ruthless aggressor' this time.,batch_005
+presidency_241144::004,pro,peace_reconciliation,,2,"Reviews U.S. efforts to negotiate an end to the war while refusing the 'arrogant demand' to overthrow the ally, seeking an honorable peace.",batch_005
+presidency_202188::020,pro,peace_reconciliation,justification,2,"Offers amnesty and a 'single condition of peace' while refusing to retract emancipation, seeking an end on the government's terms.",batch_005
+presidency_210437::008,neutral,other,,3,Domestic segment on unemployment and youth jobs; not about a war.,batch_005
+presidency_237536::000,pro,justification,,3,"Acknowledges doubts but frames Vietnam as 'a powerful aggression' by Communist expansionism and asks why America defends it, building the case.",batch_005
+presidency_342174::001,pro,glory_patriotism,,2,Calls it 'a glorious theme' and offers 'praise due to the many brave officers and soldiers' of the Union cause.,batch_005
+presidency_202184::015,pro,neutral_report,unity_resolve,1,"Reviews gains against the rebellion and emancipation with confidence ('highly encouraging', 'The crisis... is past').",batch_005
+presidency_231826::004,neutral,other,,2,"Discusses defense budgets and the limits of military security, not a specific war or its merits.",batch_005
+presidency_304972::014,pro,justification,,3,"Lists the grounds on which 'forcible intervention' in Cuba 'is justifiable', from humanity to protecting citizens and commerce.",batch_005
+presidency_209748::000,pro,neutral_report,,2,"Mainly troop figures and logistics, framed by plans for 'stepping up our successful attack on our enemies'.",batch_005
+presidency_231684::007,pro,justification,,1,Argues 'the one sure way to avoid total war' is 'to win the cold war' and calls for defensive and civil-defense strength.,batch_005
+presidency_210437::007,neutral,other,,2,"Defense spending requests and domestic unemployment, with no position on a war.",batch_005
+presidency_202184::010,neutral,neutral_report,,2,Reports naval manpower growth and recommends recruiting and Naval Academy measures without evaluating the war.,batch_005
+presidency_205329::016,neutral,other,,3,Trade negotiations and fruit-import bans; the war is mentioned only in passing.,batch_005
+presidency_237536::004,pro,justification,unity_resolve,3,Argues 'by seeing this struggle through now' a larger war is prevented and claims progress in Vietnam.,batch_005
+presidency_352279::006,neutral,neutral_report,peace_reconciliation,1,"Describes the evacuation mission and plans to 'conclude our military withdrawal', without arguing for or against the war itself.",batch_005
+presidency_206612::000,pro,unity_resolve,justification,2,"Calls the nation to devote itself to 'the war for democracy and human rights' with service and self-sacrifice, and supply the war effort.",batch_005
+presidency_254714::001,pro,justification,,3,"Details the enemy's 'massive invasion' and treaty violations to argue a victory 'they cannot be allowed to win', defending the war effort with reasons.",batch_006
+presidency_232206::016,pro,neutral_report,unity_resolve,2,"Mostly troop strength and redeployment plans, framed by the aim to 'win final victory most quickly' against Japan.",batch_006
+presidency_342170::001,pro,unity_resolve,glory_patriotism,3,"Says 'the rebellion continues' and asks all to 're-unite in a common effort, to save our common country', then cheers the brave soldiers.",batch_006
+presidency_317821::006,pro,peace_reconciliation,justification,2,"Presents the league of nations as the cause the soldiers fought for as 'crusaders', a peace settlement that honors the war's purpose.",batch_006
+presidency_230845::001,pro,justification,neutral_report,2,"Orders forces strengthened in response to 'aggression in Korea' to 'uphold the rule of law', giving a reason for the military steps.",batch_006
+presidency_268155::001,neutral,other,,2,"Defends a general and the Secretary of War in a dispute over troop numbers, with no position on the war itself.",batch_006
+presidency_317821::005,pro,peace_reconciliation,justification,2,"Calls for a peace that sweeps away 'the very foundations of this war' (aggression, empire), framing the settlement around the principles fought for.",batch_006
+presidency_238176::012,neutral,other,,2,"Economic and tax policy; Vietnam appears only as an expenditure to finance, without evaluation.",batch_006
+presidency_265243::006,pro,sacrifice_duty,glory_patriotism,2,"Profiles of deployed service members and families show 'the vital essence of our mission', honoring their service and backing a strong defense.",batch_006
+presidency_232206::009,pro,glory_patriotism,,3,Celebrates the 'heroism' and 'magnificent achievements' of troops defeating the enemy.,batch_006
+presidency_202175::012,neutral,neutral_report,,2,"Administrative report on pensions and Indian affairs disrupted by the insurrection, with no evaluation of the war.",batch_006
+presidency_237536::002,pro,justification,,3,Quotes leaders on the stakes of losing South Vietnam ('we are not going to withdraw') to defend staying in the war.,batch_006
+presidency_349529::000,anti,anti_war_futility,justification,2,"Calls the original cause just but says 'more and endless American military force' cannot succeed and the objective is accomplished, arguing against continuing.",batch_006
+presidency_236813::005,pro,peace_reconciliation,,3,Announces a step toward 'a firm and an honorable peace' while praising 'the superb performance of our own men'.,batch_006
+presidency_231465::007,pro,unity_resolve,justification,2,'A time for courage' and 'We will not give up until we attain them' call for persevering in Korea; it also restates why the country went in.,batch_006
+presidency_304972::008,pro,justification,,1,"Reviews failed diplomatic alternatives on Cuba and says the Executive is 'brought to the end of his effort', building the case for intervention to end the misery.",batch_006
+presidency_231826::007,neutral,other,,2,"Discusses air power spending and budget balance in general, not a specific war or position on fighting one.",batch_006
+presidency_238176::000,pro,unity_resolve,,3,Asks whether the nation has 'the staying power to fight a very costly war' and urges it to 'carry on'.,batch_006
+presidency_205329::024,neutral,other,,2,"Merchant marine policy and a yellow fever commission; administrative matters, not an evaluation of war.",batch_006
+presidency_205329::017,neutral,other,,3,Procedural account of Hawaii's annexation and its commissioners; not about war.,batch_006
+presidency_207620::008,pro,justification,,3,"Lists the German government's spies and intrigues as proof it 'means to act against our peace and security', giving reasons for hostility.",batch_006
+presidency_254714::002,pro,justification,neutral_report,3,Calls the enemy offensive 'naked and unprovoked aggression' and defends ordering air and naval attacks in support.,batch_006
+presidency_230394::004,pro,justification,glory_patriotism,2,"Says the forces are 'fighting for a just cause' and that aggression was shown not to be cheap, while expressing pride and confidence in victory.",batch_006
+presidency_213749::006,pro,justification,unity_resolve,2,"Argues terrorism must be destroyed 'where it grows' and that 'this is the world's fight', telling the military to be ready.",batch_006
+presidency_207620::002,pro,justification,,3,"Calls submarine warfare 'a warfare against mankind' and armed neutrality impracticable, giving reasons for armed action as 'vindication of right'.",batch_006
+presidency_230990::005,pro,glory_patriotism,neutral_report,2,"Praises troops who 'distinguished themselves' and voices confidence ('we are there to stay'), while largely reporting the campaign.",batch_007
+presidency_237536::007,pro,unity_resolve,peace_reconciliation,3,Rejects the enemy's belief that Americans will not 'see this struggle through' and stresses American perseverance while still seeking negotiations.,batch_007
+presidency_231465::002,pro,justification,peace_reconciliation,1,"Approves of aid that helped 'hold back the Communist advance' and of combined defense, and contrasts this with Soviet mockery of disarmament.",batch_007
+presidency_207620::006,pro,justification,,3,"Argues neutrality is no longer possible against autocratic governments and blames the war on the German government, giving reasons for fighting.",batch_007
+presidency_231715::001,pro,justification,,2,"Calls for continuing to 'vigorously strengthen our military forces' against Soviet aggression, giving security reasons.",batch_007
+presidency_231643::000,neutral,peace_reconciliation,,2,Reflects on the hope for 'a just and lasting peace' since 1945 without taking a position on fighting a war.,batch_007
+presidency_232206::014,neutral,neutral_report,,3,Describes shipping and point-credit logistics for moving and discharging troops without evaluating the war.,batch_007
+presidency_304972::017,pro,justification,peace_reconciliation,2,"Says that intervening by force in Cuba would be a duty 'of indisputable right' if peaceful efforts fail, laying out the grounds for using force.",batch_007
+presidency_255982::006,pro,justification,unity_resolve,3,"Asks Congress for emergency military aid to South Vietnam, citing moral obligations and the need to 'act decisively'.",batch_007
+presidency_329700::007,pro,unity_resolve,justification,2,"Says 'Our troops will fight to win' and defines victory as 'obliterating ISIS', which commits to pressing the fight.",batch_007
+presidency_207603::007,neutral,peace_reconciliation,other,2,"Discusses returning to a peace footing and finding jobs for returning soldiers after the armistice, without judging the war.",batch_007
+presidency_206606::002,neutral,neutral_report,justification,2,"Recounts diplomatic notes exchanged with Germany over submarine warfare, mostly as a record without evaluation.",batch_007
+presidency_207620::010,pro,justification,,3,'We enter this war only where we are clearly forced into it' to defend rights against a lawless government.,batch_007
+presidency_317821::003,pro,peace_reconciliation,justification,2,Says the war was fought for 'justice and of liberty' and calls for a league of nations to keep the peace.,batch_007
+presidency_231465::017,neutral,other,,3,Mainly about dishonesty among public servants and moral strength; not meaningfully about a war.,batch_007
+presidency_205329::005,neutral,neutral_report,,2,"Lists proclamations, volunteer calls and naval figures for the conflict, a factual account with little evaluation.",batch_007
+presidency_206612::003,pro,unity_resolve,sacrifice_duty,3,"Asks farmers to fulfill their 'duty' to produce food because 'the fate of the war' depends on it, which rallies the home front.",batch_007
+presidency_207579::000,neutral,other,,2,"Reviews domestic reforms and says the war 'set its mark' on the nation, without taking a position on fighting it.",batch_007
+presidency_269081::000,pro,justification,sacrifice_duty,2,"Introduces a new strategy to 'succeed in the fight against terror' in Iraq, explaining the violence that requires it and admitting mistakes.",batch_007
+presidency_210437::005,neutral,other,,2,"Discusses trade agreements and tariff authority, mentioning wars only as a past cause; not meaningfully about war.",batch_007
+presidency_255982::012,neutral,other,,2,"Asks Congress to lift the Turkish arms embargo and give aid to Greece, which is alliance policy rather than war.",batch_007
+presidency_207603::010,neutral,other,neutral_report,2,"Covers postwar tax levels and war-debt financing after 'the war has ended', a fiscal topic.",batch_007
+presidency_209416::007,pro,justification,,3,Rejects a 'negotiated peace' with the Axis as 'Nonsense!' and depicts them as an 'unholy alliance' whose defeat matters to US security.,batch_007
+presidency_202184::001,neutral,other,,3,Reports routine arbitration and claims settlements with no connection to war.,batch_007
+presidency_230985::001,pro,peace_reconciliation,,2,"Mentions the ongoing campaign against Japan without question and praises leaders for 'winning this war', but focuses on preventing 'the next war' through the UN.",batch_007
+presidency_202184::009,neutral,neutral_report,glory_patriotism,2,"Mostly a factual report of vessel counts and a request for navy yards, with brief praise of 'the heroic men of the Navy'.",batch_008
+presidency_287174::008,pro,justification,,2,Defends being in Afghanistan 'to prevent a cancer from once again spreading' and sets out a strategy against a 'common enemy'.,batch_008
+presidency_241144::002,pro,peace_reconciliation,neutral_report,2,"Announces withdrawals under Vietnamization 'for peace' while threatening 'strong and effective measures', which is an honorable end while still fighting.",batch_008
+presidency_304972::018,pro,justification,,3,Asks Congress to authorize military force because 'in the name of humanity... the war in Cuba must stop'.,batch_008
+presidency_232206::007,pro,neutral_report,,2,"An operational update on bombing Japan, told with confidence that the enemy 'will be shattered... as surely and relentlessly as the Luftwaffe'.",batch_008
+presidency_207603::015,pro,peace_reconciliation,sacrifice_duty,3,"Going to the peace conference to realize the ideals the 'gallant men' fought for, which honors the war while focusing on peace.",batch_008
+presidency_304972::016,pro,justification,,2,"Quotes Grant to argue that 'mediation or by intervention' is the only alternative for ending the strife, a case for intervening.",batch_008
+presidency_265243::003,pro,justification,,3,Frames Iraq's invasion as 'a ruthless assault on the very essence of international order' that allies have joined to counter.,batch_008
+presidency_209416::003,pro,justification,,3,"Argues that if Britain falls the Americas 'would be living at the point of a gun', making the threat the reason to act.",batch_008
+presidency_265121::002,pro,justification,,2,"Sets out Iraqi aggression, worldwide condemnation and the threat of a further attack to justify a firm response.",batch_008
+presidency_209416::006,pro,justification,unity_resolve,3,"Rejects appeasers, saying 'no nation can appease the Nazis', which argues for resisting the Axis.",batch_008
+presidency_304972::004,neutral,neutral_report,,2,Narrates the military situation in Cuba and the diplomatic overtures to Spain without taking a position.,batch_008
+presidency_265956::009,pro,sacrifice_duty,justification,2,"Pays tribute to troops in the Gulf who 'bravely struggle to earn... a just and lasting peace', with the duty owed to them as the focus.",batch_008
+presidency_213749::001,pro,justification,unity_resolve,2,Calls September 11th 'an act of war' by 'enemies of freedom' and stresses allies 'joined together in a great cause'.,batch_008
+presidency_240027::012,pro,justification,unity_resolve,2,Rejects precipitate withdrawal and defends the Vietnamization course as 'the right way' to a just peace.,batch_008
+presidency_207605::004,neutral,sacrifice_duty,other,2,"Urges 'recognition and relief to our soldiers' by finding them work and land, then turns to tariffs; it takes no position on the war.",batch_008
+presidency_349529::004,anti,anti_war_futility,,3,"Argues against staying, saying the 9/11 attack 'cannot explain why we should remain there in 2021' and that troops are being kept there 'indefinitely'.",batch_008
+presidency_304982::003,pro,justification,,2,A resolution empowering the President to use the 'entire land and naval forces' while disclaiming any intent of sovereignty.,batch_008
+presidency_232206::012,neutral,neutral_report,,2,"Mostly redeployment logistics (tonnage, shipping, routing troops home) for the Pacific campaign, with no evaluation.",batch_008
+presidency_265243::007,pro,justification,other,1,"Opposes 'defense-budget slashers' in order to 'prevent aggression' and keep America militarily prepared; it is about defense in general, not a specific war.",batch_008
+presidency_207603::000,neutral,neutral_report,,3,"Reports troop shipment figures and losses, mostly without evaluation.",batch_008
+presidency_268155::000,pro,unity_resolve,,1,"Plays down a quarrel between McClellan and the Secretary of War and hopes the commanders will be 'successful', an appeal for unity behind the war effort.",batch_008
+presidency_329700::003,pro,justification,,3,Argues against a 'hasty withdrawal' because of 'immense' threats and says 'we will win'.,batch_008
+presidency_304972::007,neutral,neutral_report,peace_reconciliation,3,Factual account of diplomatic exchanges with Spain over an armistice in Cuba.,batch_008
+presidency_231465::005,pro,justification,unity_resolve,2,Defends keeping 'the larger military forces needed to deter aggression' as 'the right road to peace' and calls for steady effort.,batch_008
+presidency_265844::002,pro,sacrifice_duty,glory_patriotism,2,"Honors Gulf veterans and 'those who gave their life' with admiration for answering the call that 'made others free', endorsing the effort; tone is mainly commemorative with celebratory elements.",batch_009
+presidency_202171::001,pro,justification,trauma_aftermath,2,"Frames the war as divine judgment on slavery and accepts its continuation as 'true and righteous altogether', while lamenting the 'mighty scourge'; the main idea is the war's moral cause.",batch_009
+presidency_205329::004,pro,justification,,3,"Lays out 'the grounds justifying' intervention in Cuba: humanity, protection of citizens and commerce, removing a menace.",batch_009
+presidency_213749::004,pro,justification,unity_resolve,3,Explains why terrorists attack ('they hate our freedoms') and commits every resource to defeating them.,batch_009
+presidency_213831::000,pro,justification,neutral_report,2,Announces strikes and defends them by unmet demands and allied support ('the Taliban will pay a price').,batch_009
+presidency_265243::001,pro,justification,other,2,"Mostly a Supreme Court plug, but closes saying the Gulf crisis 'we must and will meet... to stop aggression'.",batch_009
+presidency_232206::004,neutral,neutral_report,,3,"Describes amphibious operations, naval tasks and enemy air density factually, without evaluation.",batch_009
+presidency_209748::004,pro,neutral_report,unity_resolve,2,Reports Cairo and Teheran conferences and attack plans with confidence in 'total victory'.,batch_009
+presidency_231882::002,pro,peace_reconciliation,sacrifice_duty,3,"Greets the Korea truce soberly, claims victories against aggression, and turns to rebuilding Korea.",batch_009
+presidency_213749::009,pro,unity_resolve,sacrifice_duty,3,Turns grief into resolve: 'We will not tire; we will not falter; and we will not fail... I will not relent'.,batch_009
+presidency_238176::013,neutral,other,neutral_report,2,"Mostly budget and tax figures and a note to the opposition; Vietnam is mentioned only as a reason for the tax, without arguing for or against the war.",batch_009
+presidency_209416::000,neutral,unity_resolve,,1,"Opens a talk on national security, aiming to keep Americans out of war and urging 'courage and realism'; it takes no clear position on fighting.",batch_009
+presidency_209991::003,pro,neutral_report,,2,"Reports on war production and shipping, confident 'we are getting ahead of our enemies', and notes war was 'forced upon us'.",batch_009
+presidency_265070::000,pro,justification,,3,Commits to enforcing UN resolutions and cites Saddam's scorched-earth policy and Scud launches as grounds for demands.,batch_009
+presidency_265243::005,pro,glory_patriotism,neutral_report,1,Draws readiness lessons from Desert Shield and praises it as 'America's military at its best'.,batch_009
+presidency_205329::006,pro,neutral_report,glory_patriotism,2,"Mainly reports war funding and the first encounter, and praises the people's 'determination... to uphold their country's honor'.",batch_009
+presidency_329700::005,pro,justification,,3,Sets out a strategy for continuing the Afghan fight ('We are killing terrorists') and pressuring Pakistan.,batch_009
+presidency_304972::013,neutral,peace_reconciliation,justification,1,"Weighs whether to recognize Cuba and which form of intervention would 'end the war', stressing a desire for peace; it takes no clear position on fighting.",batch_009
+presidency_202184::008,neutral,neutral_report,,3,"Administrative summary of the finances, the War Department report and blockade figures, with little evaluation.",batch_009
+presidency_236813::000,neutral,peace_reconciliation,neutral_report,2,Recounts the Paris negotiations and bombing-halt conditions in a 'search for peace in Vietnam'.,batch_009
+presidency_237536::001,pro,justification,,3,"Defends the Vietnam commitment with security, treaty and congressional votes, and challenges those who would 'abandon our commitment'.",batch_009
+presidency_202184::014,neutral,neutral_report,,2,Reviews the previous year's war situation and the emancipation policy descriptively; 'hopeless cause' is a view attributed to Europe.,batch_009
+presidency_237536::009,pro,unity_resolve,sacrifice_duty,3,'We are going to continue to press forward'; dissent will not produce withdrawal; thanks the 'gallant men'.,batch_009
+presidency_230990::003,pro,justification,neutral_report,3,"Says forces were sent because 'our own national security and the peace of the world' are at stake, and condemns 'lawless aggression'.",batch_009
+presidency_231817::000,neutral,peace_reconciliation,trauma_aftermath,2,"Requests aid for Korea's rehabilitation after the truce, detailing the devastation, without judging the war.",batch_009
+presidency_202184::018,neutral,peace_reconciliation,,2,Explains a reconstruction and pardon plan for bringing states back without evaluating the war itself; the frame is postwar reconstruction.,batch_010
+presidency_265844::000,pro,sacrifice_duty,glory_patriotism,3,"Solemnly honors those who 'gave up life for principles larger than each of us' and praises America for daring to defend its dream, so it honors the cause.",batch_010
+presidency_265956::010,pro,justification,,3,"Says 'not a war we wanted', blames Saddam's invasion and states the war's purpose with confidence that 'we will prevail'.",batch_010
+presidency_304972::010,neutral,neutral_report,,2,"Describes the diplomatic considerations about recognizing Texas amid a threatened Mexican invasion, taking no position on a war.",batch_010
+presidency_342174::000,pro,glory_patriotism,justification,3,"Celebrates Union victories in which the rebels 'turned tail and run', framed against a Rebellion that attacks the principle that all men are created equal.",batch_010
+presidency_205329::022,neutral,other,anti_war_futility,1,"Notes 'the burdens and the waste of war' and proposes exempting private property at sea, a commercial and legal proposal that neither backs nor opposes a specific war.",batch_010
+presidency_232206::015,neutral,neutral_report,,3,Gives demobilization and induction policy with troop figures and does not evaluate the war.,batch_010
+presidency_206606::003,pro,justification,,2,"Says Germany's submarine declaration leaves 'no alternative consistent with the dignity and honor of the United States' but to sever relations, giving reasons for a hostile step.",batch_010
+presidency_205329::003,neutral,peace_reconciliation,justification,1,"Recounts efforts at a 'peaceful solution' and an armistice in Cuba, and calls Spain's offers inadequate, without clearly arguing for or against war.",batch_010
+presidency_265476::003,pro,glory_patriotism,sacrifice_duty,3,Celebrates a triumphant homecoming and says 'our success in the war showed that we take a backseat to no one when it comes to courage'.,batch_010
+presidency_265756::005,pro,sacrifice_duty,justification,2,Endorses troops doing 'what must be done' and expresses gratitude and prayers for those fighting.,batch_010
+presidency_202188::008,neutral,other,,3,"Covers the public debt and national banks, with only a passing procedural reference to the War Department report.",batch_010
+presidency_265070::001,neutral,neutral_report,,2,"Procedurally announces the coalition's deadline and terms for Iraq's withdrawal, without evaluating the war.",batch_010
+presidency_232206::005,pro,unity_resolve,sacrifice_duty,2,"Accepts mounting losses and says the Navy needs more ships and civilian labor to fight on 'until the Japanese are defeated', rallying the home front.",batch_010
+presidency_210437::004,pro,justification,,2,"Warns that world trade controlled through military force threatens future generations and mocks isolationist 'ostriches', arguing these wars matter to American safety.",batch_010
+presidency_230985::011,pro,justification,peace_reconciliation,2,"Defends the atomic attack as aimed at a military base, warns Japan to surrender and urges aid to Europe to keep what was won.",batch_010
+presidency_213749::007,pro,unity_resolve,,3,"Asks citizens to be 'calm and resolute' and patient 'in what will be a long struggle', a call for endurance and unity.",batch_010
+presidency_236813::001,neutral,peace_reconciliation,,2,"Announces a bombing halt aimed at 'a peaceful settlement' and describes the procedure behind the decision, without judging the war.",batch_010
+presidency_236813::004,pro,peace_reconciliation,justification,2,"Explains the bombing halt while defending 'the very principle for which we are engaged', self-determination, and the safety of the troops.",batch_010
+presidency_230985::010,neutral,peace_reconciliation,,2,Proposes free navigation for future peace and says victory 'must be won and kept won' through postwar aid to hungry Europe.,batch_010
+presidency_202175::019,pro,justification,,3,"Says the insurrection is 'a war upon the first principle of popular government' and warns against 'returning despotism', giving reasons the war must be fought.",batch_010
+presidency_231684::005,pro,justification,,2,"Says China rejected armistice proposals and is killing our soldiers, ends the Seventh Fleet's shield and calls for a strong fighting service.",batch_010
+presidency_349529::006,anti,anti_war_futility,trauma_aftermath,3,"Says 'we should not stay' and stresses 'the living cost of war' through the dead and wounded, arguing against continuing.",batch_010
+presidency_230394::008,pro,justification,peace_reconciliation,3,"Says 'we are fighting to resist an outrageous aggression' and will continue until the enemy abandons its attack, while limiting the war and seeking peace.",batch_010
+presidency_202184::000,neutral,neutral_report,,2,"Reports foreign neutrality, blockade questions and treaties factually in an annual message.",batch_010
+presidency_354015::006,pro,glory_patriotism,peace_reconciliation,2,"Praises the American soldier who 'only go one way' and celebrates the hope the war effort brought Europe, a pro and celebratory framing.",batch_011
+presidency_287562::008,neutral,peace_reconciliation,justification,1,"Focuses on disarmament and 'a just peace', mentioning armed intervention only as a choice to avoid, so it takes no clear position on a war.",batch_011
+presidency_238730::001,pro,justification,unity_resolve,2,"Defends a 'limited and fitting' military response to an 'outrage' as 'firmness in the right' for peace, with bipartisan support; limiting a war is pro.",batch_011
+presidency_232206::018,neutral,neutral_report,,2,"Lists strategy and production changes for the Pacific war in an operational, factual way without arguing for or against the war.",batch_011
+presidency_240027::016,pro,peace_reconciliation,,2,"Presents a plan to 'end this war' toward 'a just and lasting peace' while keeping leadership of the effort, i.e. an honorable end rather than calling the war a mistake.",batch_011
+presidency_231465::018,pro,unity_resolve,sacrifice_duty,3,Rejects 'counsels of defeat and despair' and calls for determination to complete the work soldiers died for in Korea.,batch_011
+presidency_265756::003,pro,justification,,3,Expresses confidence in victory ('we will be' successful) and states the war's aim is the liberation of Kuwait and a rule-of-law order.,batch_011
+presidency_231684::023,neutral,other,,3,"Domestic policy (FDA, health, housing) with only a passing mention of veterans' care; not about war.",batch_011
+presidency_202184::012,neutral,other,,3,Report on public land sales and homesteads; the war is mentioned only in passing.,batch_011
+presidency_304972::009,neutral,other,,2,"Cites historical precedent on recognizing insurgent governments and noninterference, with no position on fighting a war.",batch_011
+presidency_202175::005,neutral,neutral_report,,2,"Administrative report on Army strength, discipline, cadets and chaplains, mostly without evaluating the war.",batch_011
+presidency_231465::011,neutral,neutral_report,,2,"Describes defense production schedules, materials and inflation control in factual, logistical terms.",batch_011
+presidency_240027::007,pro,peace_reconciliation,,2,"Blames the other side for stalled talks and presents a plan to end the war while defending U.S. policy, which is an honorable end and therefore pro.",batch_011
+presidency_230394::001,pro,justification,,3,"Argues that aggression must be checked early, citing the 1930s, Greece and Berlin, which are reasons for using force.",batch_011
+presidency_265121::000,pro,justification,,3,Explains the deployment as a response to Iraq's unprovoked invasion and says 'no one should underestimate our determination to confront aggression'.,batch_011
+presidency_236813::002,neutral,peace_reconciliation,neutral_report,2,"Procedural account of the bombing halt conditions and the Paris talks schedule, with no clear position on the war itself.",batch_011
+presidency_209416::009,pro,justification,,2,Defends rearmament and arming 'the defenders who are in the front lines' against 'world conquest' as necessary for U.S. defense.,batch_011
+presidency_207605::013,neutral,other,,2,"Mainly about labor rights; the war appears only as context ('would be in vain'), so it is not about war.",batch_011
+presidency_317814::000,pro,peace_reconciliation,glory_patriotism,2,"Opens the peace conference, celebrating that 'a victory has been won for mankind' and the war is ended.",batch_011
+presidency_354015::004,pro,glory_patriotism,justification,3,Proudly praises 'gallant soldiers' and says America went in for 'the cause of human rights and justice'.,batch_011
+presidency_202184::007,neutral,neutral_report,,2,Treasury receipts and disbursements reported as figures; only a brief note that the war's burdens were cheerfully borne.,batch_011
+presidency_238176::003,neutral,other,,2,"About antipoverty programs; Vietnam appears only as an analogy, so the passage is not about war.",batch_011
+presidency_209416::012,pro,unity_resolve,justification,3,"Appeals to owners, managers and workers to produce munitions 'with the same resolution... patriotism and sacrifice' to be 'the arsenal of democracy'.",batch_011
+presidency_206603::000,neutral,peace_reconciliation,,3,"As a neutral party, reports belligerents' replies on peace terms and looks to a concert of power to end the war, without taking a side.",batch_011
+presidency_207579::002,neutral,peace_reconciliation,,2,"Lays out principles for a lasting peace (equality of nations, limited armaments) after 'tragic events', without arguing for or against a war.",batch_011

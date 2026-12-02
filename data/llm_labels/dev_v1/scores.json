@@ -1,0 +1,452 @@
+{
+  "stance": {
+    "all_labeled": {
+      "n": 300,
+      "accuracy": 0.8633333333333333,
+      "macro_f1": 0.8326600743390139,
+      "majority_class": "pro",
+      "majority_accuracy": 0.6666666666666666,
+      "majority_macro_f1": 0.26666666666666666,
+      "per_class": {
+        "anti": {
+          "precision": 0.8571428571428571,
+          "recall": 0.75,
+          "f1": 0.8,
+          "support": 8
+        },
+        "neutral": {
+          "precision": 0.75,
+          "recall": 0.8478260869565217,
+          "f1": 0.7959183673469388,
+          "support": 92
+        },
+        "pro": {
+          "precision": 0.9308510638297872,
+          "recall": 0.875,
+          "f1": 0.9020618556701031,
+          "support": 200
+        }
+      },
+      "labels": [
+        "anti",
+        "neutral",
+        "pro"
+      ],
+      "confusion": [
+        [
+          6,
+          2,
+          0
+        ],
+        [
+          1,
+          78,
+          13
+        ],
+        [
+          0,
+          24,
+          175
+        ]
+      ],
+      "ci95": {
+        "accuracy": [
+          0.8213144253165443,
+          0.9051995262936979
+        ],
+        "macro_f1": [
+          0.7266893418608958,
+          0.9160642711388194
+        ]
+      }
+    },
+    "gold_only": {
+      "n": 60,
+      "accuracy": 0.8666666666666667,
+      "macro_f1": 0.7467908902691511,
+      "majority_class": "pro",
+      "majority_accuracy": 0.6166666666666667,
+      "majority_macro_f1": 0.2542955326460481,
+      "per_class": {
+        "anti": {
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1": 0.5,
+          "support": 3
+        },
+        "neutral": {
+          "precision": 0.7307692307692307,
+          "recall": 0.95,
+          "f1": 0.8260869565217391,
+          "support": 20
+        },
+        "pro": {
+          "precision": 0.9696969696969697,
+          "recall": 0.8648648648648649,
+          "f1": 0.9142857142857143,
+          "support": 37
+        }
+      },
+      "labels": [
+        "anti",
+        "neutral",
+        "pro"
+      ],
+      "confusion": [
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          0,
+          19,
+          1
+        ],
+        [
+          0,
+          5,
+          32
+        ]
+      ]
+    }
+  },
+  "theme": {
+    "all_labeled": {
+      "n": 300,
+      "accuracy": 0.7833333333333333,
+      "macro_f1": 0.7166408092773392,
+      "majority_class": "justification",
+      "majority_accuracy": 0.37,
+      "majority_macro_f1": 0.06001622060016221,
+      "per_class": {
+        "anti_war_futility": {
+          "precision": 0.8,
+          "recall": 0.6666666666666666,
+          "f1": 0.7272727272727273,
+          "support": 6
+        },
+        "glory_patriotism": {
+          "precision": 0.8235294117647058,
+          "recall": 0.875,
+          "f1": 0.8484848484848485,
+          "support": 16
+        },
+        "justification": {
+          "precision": 0.8942307692307693,
+          "recall": 0.8378378378378378,
+          "f1": 0.8651162790697674,
+          "support": 111
+        },
+        "neutral_report": {
+          "precision": 0.6956521739130435,
+          "recall": 0.7619047619047619,
+          "f1": 0.7272727272727273,
+          "support": 42
+        },
+        "other": {
+          "precision": 0.6190476190476191,
+          "recall": 0.7878787878787878,
+          "f1": 0.6933333333333334,
+          "support": 33
+        },
+        "peace_reconciliation": {
+          "precision": 0.7555555555555555,
+          "recall": 0.7727272727272727,
+          "f1": 0.7640449438202247,
+          "support": 44
+        },
+        "sacrifice_duty": {
+          "precision": 0.8571428571428571,
+          "recall": 0.5454545454545454,
+          "f1": 0.6666666666666666,
+          "support": 11
+        },
+        "trauma_aftermath": {
+          "precision": 0.5,
+          "recall": 0.3333333333333333,
+          "f1": 0.4,
+          "support": 3
+        },
+        "unity_resolve": {
+          "precision": 0.78125,
+          "recall": 0.7352941176470589,
+          "f1": 0.7575757575757576,
+          "support": 34
+        }
+      },
+      "labels": [
+        "anti_war_futility",
+        "glory_patriotism",
+        "justification",
+        "neutral_report",
+        "other",
+        "peace_reconciliation",
+        "sacrifice_duty",
+        "trauma_aftermath",
+        "unity_resolve"
+      ],
+      "confusion": [
+        [
+          4,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          14,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          93,
+          3,
+          4,
+          6,
+          0,
+          0,
+          4
+        ],
+        [
+          0,
+          0,
+          1,
+          32,
+          6,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          2,
+          26,
+          3,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          5,
+          2,
+          2,
+          34,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          2,
+          1,
+          0,
+          0,
+          6,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          3,
+          3,
+          0,
+          1,
+          0,
+          25
+        ]
+      ],
+      "ci95": {
+        "accuracy": [
+          0.7360624040842995,
+          0.8282944120100083
+        ],
+        "macro_f1": [
+          0.5864036744929588,
+          0.7560182756554256
+        ]
+      }
+    },
+    "gold_only": {
+      "n": 60,
+      "accuracy": 0.8666666666666667,
+      "macro_f1": 0.8558747392957919,
+      "majority_class": "justification",
+      "majority_accuracy": 0.3333333333333333,
+      "majority_macro_f1": 0.0625,
+      "per_class": {
+        "anti_war_futility": {
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "support": 2
+        },
+        "glory_patriotism": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3
+        },
+        "justification": {
+          "precision": 0.9444444444444444,
+          "recall": 0.85,
+          "f1": 0.8947368421052632,
+          "support": 20
+        },
+        "neutral_report": {
+          "precision": 0.6666666666666666,
+          "recall": 0.8,
+          "f1": 0.7272727272727273,
+          "support": 5
+        },
+        "other": {
+          "precision": 0.7857142857142857,
+          "recall": 1.0,
+          "f1": 0.88,
+          "support": 11
+        },
+        "peace_reconciliation": {
+          "precision": 0.9090909090909091,
+          "recall": 0.9090909090909091,
+          "f1": 0.9090909090909091,
+          "support": 11
+        },
+        "sacrifice_duty": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 1
+        },
+        "unity_resolve": {
+          "precision": 0.8333333333333334,
+          "recall": 0.7142857142857143,
+          "f1": 0.7692307692307693,
+          "support": 7
+        }
+      },
+      "labels": [
+        "anti_war_futility",
+        "glory_patriotism",
+        "justification",
+        "neutral_report",
+        "other",
+        "peace_reconciliation",
+        "sacrifice_duty",
+        "unity_resolve"
+      ],
+      "confusion": [
+        [
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          17,
+          0,
+          1,
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          4,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          11,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          10,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          5
+        ]
+      ]
+    }
+  }
+}

@@ -12,5 +12,9 @@
   "seed": 42,
   "n_passages": 300,
   "n_batches": 12,
-  "created": "2026-12-02T17:59:00+00:00"
+  "created": "2026-12-02T17:59:00+00:00",
+  "collected": {
+    "n_labels": 300,
+    "complete": true
+  }
 }

@@ -113,11 +113,11 @@ def score(y_true, y_pred, labels: list[str] | None = None) -> dict:
 
 
 def bootstrap_ci(y_true, y_pred, groups, metric: str = "macro_f1", n_boot: int = 1000,
-                 seed: int = 42) -> tuple[float, float]:
+                 seed: int = 42, labels: list[str] | None = None) -> tuple[float, float]:
     """95% interval for a metric, resampling whole speeches (passages within a speech aren't
     independent)."""
     y_true, y_pred, groups = map(np.asarray, (y_true, y_pred, groups))
-    labels = sorted(set(y_true) | set(y_pred))
+    labels = labels or sorted(set(y_true) | set(y_pred))
     docs = np.unique(groups)
     idx_by_doc = {d: np.flatnonzero(groups == d) for d in docs}
     rng = np.random.default_rng(seed)
