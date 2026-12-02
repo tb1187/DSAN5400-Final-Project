@@ -1,0 +1,143 @@
+"""Label passages with the LLM classifier, and score the labels against the hand labels.
+
+    # 1. write the batches for a run (the 300 hand-labeled dev passages here)
+    python scripts/llm_label.py prepare --run dev_v1 --method agent --labeled-only
+    python scripts/llm_label.py prepare --run full_v1 --method api --split all
+
+    # 2a. API path: send every pending batch (needs ANTHROPIC_API_KEY or `ant auth login`)
+    python scripts/llm_label.py api --run full_v1
+    # 2b. agent path: print the task for one batch, to hand to a fresh Claude Code subagent
+    python scripts/llm_label.py agent-task --run dev_v1 --batch batch_000
+
+    # 3. validate all responses and write labels.csv
+    python scripts/llm_label.py collect --run dev_v1
+    # 4. compare with the hand labels (dev) the same way the baseline was scored
+    python scripts/llm_label.py score --run dev_v1
+
+    python scripts/llm_label.py status --run dev_v1
+
+Runs live in data/llm_labels/<run>/. See src/warthemes/llm_classify.py for the layout.
+"""
+
+import argparse
+import json
+
+import numpy as np
+import pandas as pd
+import yaml
+
+from warthemes import CONFIG_DIR, LABELS_DIR, PASSAGES_PATH
+from warthemes.classify import TARGETS, bootstrap_ci, score, training_labels
+from warthemes.io import passages_df
+from warthemes.llm_classify import Run, agent_task, collect_labels, prepare_run, run_api
+
+
+def human_labels(passages: pd.DataFrame) -> pd.DataFrame:
+    sheets = [p for p in sorted(LABELS_DIR.glob("annotator_*.xlsx")) if p.stem.count("_") == 1]
+    return training_labels(sheets, LABELS_DIR / "gold.csv", passages)
+
+
+def cmd_prepare(args, cfg) -> None:
+    passages = passages_df(PASSAGES_PATH)
+    passages = passages[passages["genre"].isin(args.genres)]
+    if args.labeled_only:
+        passages = passages[passages["passage_id"].isin(human_labels(passages)["passage_id"])]
+    elif args.split != "all":
+        passages = passages[passages["split"] == args.split]
+    n = prepare_run(Run(args.run), passages, method=args.method, model=cfg["llm"]["model"],
+                    batch_size=args.batch_size or cfg["classify"]["batch_size"],
+                    seed=cfg["classify"]["seed"], effort=cfg["classify"]["effort"],
+                    prompt_path=CONFIG_DIR.parent / cfg["classify"]["prompt"], description=args.description)
+    print(f"[ok] {args.run}: {len(passages)} passages in {n} batches -> {Run(args.run).dir}")
+
+
+def cmd_status(args, _cfg) -> None:
+    run = Run(args.run)
+    m = run.manifest
+    pending = run.pending()
+    print(f"{run.name}: method {m['method']}, model {m['model']}, codebook v{m['codebook_version']}, "
+          f"prompt {m['prompt_template_hash']}")
+    print(f"{m['n_batches'] - len(pending)} of {m['n_batches']} batches answered")
+    if pending:
+        print("pending:", " ".join(pending))
+
+
+def cmd_collect(args, _cfg) -> None:
+    run = Run(args.run)
+    labels, problems = collect_labels(run)
+    for p in problems:
+        print(f"[problem] {p}")
+    if problems and not args.partial:
+        raise SystemExit(f"{len(problems)} batches missing or invalid; labels.csv not written "
+                         "(redo them, or pass --partial)")
+    labels.to_csv(run.dir / "labels.csv", index=False)
+    m = run.manifest
+    m["collected"] = {"n_labels": len(labels), "complete": not problems}
+    run.write_manifest(m)
+    print(f"[ok] {len(labels)} labels -> {run.dir / 'labels.csv'}")
+    print("stance:", labels["stance"].value_counts().to_dict())
+
+
+def cmd_score(args, _cfg) -> None:
+    run = Run(args.run)
+    llm = pd.read_csv(run.dir / "labels.csv", dtype=str, keep_default_na=False)
+    human = human_labels(passages_df(PASSAGES_PATH))
+    df = human.merge(llm, on="passage_id", suffixes=("", "_llm"))
+    if df.empty:
+        raise SystemExit("no overlap between this run and the hand-labeled passages")
+    print(f"{len(df)} passages with both a hand label and an LLM label "
+          f"({(df.label_source == 'gold').sum()} gold, {(df.label_source != 'gold').sum()} single-annotator)")
+    gold = (df.label_source == "gold").to_numpy()
+    out = {}
+    for t in TARGETS:
+        allm = score(df[t], df[f"{t}_llm"])
+        allm["ci95"] = {k: bootstrap_ci(df[t], df[f"{t}_llm"], df.doc_id, k) for k in ("accuracy", "macro_f1")}
+        goldm = score(df[t][gold], df[f"{t}_llm"][gold])
+        out[t] = {"all_labeled": allm, "gold_only": goldm}
+        lo, hi = allm["ci95"]["macro_f1"]
+        print(f"\n{t.upper()}")
+        print(f"  all {allm['n']:>3}: acc {allm['accuracy']:.3f}  macro-F1 {allm['macro_f1']:.3f}  "
+              f"95% CI [{lo:.2f}, {hi:.2f}]   (always '{allm['majority_class']}': acc {allm['majority_accuracy']:.3f})")
+        print(f"  gold {goldm['n']:>2}: acc {goldm['accuracy']:.3f}  macro-F1 {goldm['macro_f1']:.3f}")
+        for lab, c in allm["per_class"].items():
+            print(f"    {lab:<22} {c['precision']:.2f} / {c['recall']:.2f} / {c['f1']:.2f}   {c['support']}")
+        cm = pd.DataFrame(allm["confusion"], index=allm["labels"], columns=allm["labels"])
+        print("  confusion (rows = human, cols = LLM):\n    " + cm.to_string().replace("\n", "\n    "))
+    (run.dir / "scores.json").write_text(json.dumps(out, indent=2, default=lambda o: o.item() if isinstance(o, np.generic) else str(o)))
+    errors = df[(df.stance != df.stance_llm) | (df.theme != df.theme_llm)]
+    errors[["passage_id", "label_source", "stance", "stance_llm", "theme", "theme_llm", "rationale"]].to_csv(
+        run.dir / "disagreements.csv", index=False)
+    print(f"\nwrote {run.dir / 'scores.json'} and disagreements.csv ({len(errors)} rows)")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("prepare")
+    p.add_argument("--run", required=True)
+    p.add_argument("--method", choices=["agent", "api"], required=True)
+    p.add_argument("--split", default="dev", choices=["dev", "test", "all"])
+    p.add_argument("--labeled-only", action="store_true", help="only the hand-labeled round-1 passages")
+    p.add_argument("--genres", nargs="+", default=["speech"])
+    p.add_argument("--batch-size", type=int)
+    p.add_argument("--description", default="")
+    for name in ("status", "api", "collect", "score", "agent-task"):
+        s = sub.add_parser(name)
+        s.add_argument("--run", required=True)
+        if name == "collect":
+            s.add_argument("--partial", action="store_true")
+        if name == "agent-task":
+            s.add_argument("--batch", required=True)
+    args = ap.parse_args()
+    cfg = yaml.safe_load((CONFIG_DIR / "experiment.yaml").read_text())
+
+    if args.cmd == "api":
+        print(f"[api] sent {run_api(Run(args.run))} batches")
+    elif args.cmd == "agent-task":
+        print(agent_task(Run(args.run), args.batch))
+    else:
+        {"prepare": cmd_prepare, "status": cmd_status, "collect": cmd_collect, "score": cmd_score}[args.cmd](args, cfg)
+
+
+if __name__ == "__main__":
+    main()

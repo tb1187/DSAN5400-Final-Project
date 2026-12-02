@@ -34,10 +34,45 @@ def fill(template: str, **kwargs: str) -> str:
     return out
 
 
+DEFAULT_MODEL = "claude-opus-5-5"
+
+
+def anthropic_text(prompt: str, model: str, *, max_tokens: int = 16000,
+                   output_config: dict | None = None) -> str:
+    """One Messages API call; returns the response text.
+
+    Credentials come from the environment (ANTHROPIC_API_KEY, or an `ant auth login`
+    profile); never hard-code a key. There is deliberately no refusal fallback to another
+    model: every label in a run must come from the same model, so a refusal or a truncated
+    response is an error to look at, not something to paper over.
+    """
+    import anthropic  # imported here so the rest of the package works without the SDK
+
+    client = anthropic.Anthropic()
+    kwargs = {"output_config": output_config} if output_config else {}
+    response = client.messages.create(
+        model=model,
+        max_tokens=max_tokens,
+        messages=[{"role": "user", "content": prompt}],
+        **kwargs,
+    )
+    if response.stop_reason == "refusal":
+        category = getattr(response.stop_details, "category", None) if response.stop_details else None
+        raise RuntimeError(f"{model} declined the request (category: {category}); request id {response._request_id}")
+    if response.stop_reason == "max_tokens":
+        raise RuntimeError(f"response hit max_tokens={max_tokens}; raise it or use smaller batches")
+    if response.model != model:
+        raise RuntimeError(f"asked for {model} but {response.model} answered")
+    return "".join(block.text for block in response.content if block.type == "text")
+
+
 def _call_model(prompt: str, model: str, temperature: float) -> str:
-    """TODO(owner): call your chosen LLM API and return the response text.
-    Read the key from the LLM_API_KEY environment variable (.env), never hard-code it."""
-    raise NotImplementedError("Wire up the LLM client in warthemes/llm.py::_call_model")
+    """Default `call` for cached_call(): a plain-text Anthropic request.
+
+    `temperature` is part of the cache key for older configs but isn't sent: current Claude
+    models reject sampling parameters (control depth with output_config.effort instead).
+    """
+    return anthropic_text(prompt, model)
 
 
 def cached_call(
@@ -53,7 +88,7 @@ def cached_call(
 
     `task` names the cache file (e.g. "theme_statements", "cluster_label").
     """
-    model = model or os.environ.get("LLM_MODEL", "unset-model")
+    model = model or os.environ.get("LLM_MODEL", DEFAULT_MODEL)
     prompt = fill(template, **fields)
     key = f"{model}|{prompt_hash(template)}|{prompt_hash(prompt)}|t={temperature}"
 

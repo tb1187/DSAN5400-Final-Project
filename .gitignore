@@ -25,3 +25,6 @@ __pycache__/
 .DS_Store
 Thumbs.db
 *:Zone.Identifier
+
+# LLM batch prompts are regenerable from ids.json + prompt template + passages
+data/llm_labels/*/batches/*.prompt.txt

@@ -1,0 +1,23 @@
+You are annotating passages from U.S. presidential speeches for a research project on how presidents talk about war. For each passage, assign a stance and a theme using the codebook below. The codebook is the authority: follow its definitions, rules, examples and hard cases.
+
+How to label:
+- Decide the stance first, then the theme. They are independent.
+- Judge only what the passage itself says. Do not try to work out the speaker, the speech or the date, and do not use what you know about how the war turned out.
+- Each passage is labeled on its own. The passages come from different speeches and are in random order.
+- If a passage is not about war at all, label it stance "neutral" and theme "other".
+- Use "mixed" only when the passage gives clear support and clear reservation with neither dominating.
+- secondary_theme is optional: give a second theme only if it is clearly present and different from the main theme; otherwise use "".
+- confidence: 3 = clear, 2 = probable, 1 = guess.
+- rationale: one short sentence explaining the stance and theme, citing the passage.
+
+<codebook>
+{codebook}
+</codebook>
+
+<passages>
+{passages}
+</passages>
+
+Return one JSON object and nothing else, in this form, with exactly one entry per passage, in the order given:
+{"labels": [{"id": "p01", "rationale": "...", "stance": "pro|anti|neutral|mixed", "theme": "<theme key>", "secondary_theme": "<theme key or empty string>", "confidence": 1|2|3}]}
+Allowed theme keys: justification, glory_patriotism, sacrifice_duty, unity_resolve, peace_reconciliation, anti_war_futility, trauma_aftermath, neutral_report, other.

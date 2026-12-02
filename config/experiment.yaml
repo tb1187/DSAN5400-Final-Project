@@ -38,5 +38,11 @@ labeling:
   passages_per_cluster: 8
 
 llm:
-  model: ${LLM_MODEL}
-  temperature: 0
+  model: claude-opus-5-5       # every label in a run comes from this one model (no fallback)
+  temperature: 0               # kept for the cache key; current Claude models ignore sampling params
+
+classify:                      # LLM stance/theme classifier (scripts/llm_label.py)
+  prompt: config/prompts/classify_stance_theme.txt
+  effort: medium               # Opus 5.5 default, set explicitly so runs are comparable
+  batch_size: 25               # passages per request / per subagent
+  seed: 42                     # shuffles passages across batches so no batch is one speech
