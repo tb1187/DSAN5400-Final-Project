@@ -62,7 +62,8 @@ python scripts/01_collect.py presidency --no-download    # parse -> data/documen
 - **`data/documents.jsonl`** — one whole text per line (see `Document` in `src/warthemes/schema.py`).
 - **`data/passages.jsonl`** — segmented passages; document metadata is copied onto each
   passage so no joins are needed. `split` (dev/test) is assigned per *document*.
-- **`data/labels/`** — one CSV per annotator, plus adjudicated `gold.csv`.
+- **`data/labels/`** — one `.xlsx` sheet per annotator; `adjudication.xlsx`, where the group
+  settles disagreements (`scripts/adjudicate.py`); and the resulting `gold.csv`.
   Each passage gets a **stance** and a **theme**, labeled independently. Definitions live in
   `config/codebook.yaml`. **Agree on the codebook before labeling.**
 

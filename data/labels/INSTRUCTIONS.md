@@ -114,6 +114,30 @@ It reports how many rows you've finished, lists every invalid row by line number
 1. Run the checker until it says **All done**.
 2. Commit your sheet, or send it to Tyler: `git add data/labels/annotator_<initials>.xlsx && git commit -m "Labels: <initials>"`.
 3. After all three are in, we'll:
-   - compute agreement (Cohen's κ for stance and for theme) on the 60 shared passages,
-   - meet to settle disagreements into `data/labels/gold.csv`,
+   - compute agreement (Cohen's κ for stance and for theme) on the 60 shared passages: `python scripts/check_agreement.py`,
+   - meet to settle disagreements into `data/labels/gold.csv` (below),
    - note any codebook changes that came up and bump its version.
+
+## Settling disagreements (the adjudication meeting)
+
+Disagreements are settled by the three of us talking them through. No model decides a gold label.
+
+1. **Before the meeting** (one person): `python scripts/adjudicate.py make` writes `data/labels/adjudication.xlsx`. It has one row per shared passage where we disagreed on stance or theme. Unanimous passages aren't in it; they go straight into gold.
+2. **In the meeting,** share the sheet on screen. For each row:
+   - Read the `text`, then the votes (`stance_votes`, `theme_votes`, `secondary_votes`, `confidence_votes`) and everyone's `annotator_notes`. The `*_majority` columns show the vote split, e.g. `pro (2-1)`.
+   - **Rule we used (round 1):** where a field has a 2–1 majority, accept it unless someone makes a codebook-based case against it. Where there's no majority (a three-way split), discuss it and decide by the codebook.
+   - Fill in the yellow cells: `final_stance`, `final_theme`, optional `final_secondary_theme`, `confidence` (how sure the group is), and a one-line `rationale`. **The rationale is required**; it becomes the `notes` in gold.csv and our record for the write-up.
+   - **Green cells** are fields everyone already agreed on (e.g. same stance, different theme). They're pre-filled; only change them on purpose.
+   - If the decision should become a general rule, write it in `codebook_change` and update `codebook.yaml` after the meeting.
+   - Rows with `recall_check = yes` are filter-rejected passages; settle them the same way.
+3. **Check progress any time:** `python scripts/adjudicate.py status` lists rows still missing a decision.
+4. **After the meeting:** `python scripts/adjudicate.py apply` writes `gold.csv`. It refuses until every row is decided. Commit both `adjudication.xlsx` and `gold.csv`.
+
+`gold.csv` columns: the usual label fields, plus:
+- `annotator` / `resolution`: `consensus` / `unanimous` (all three agreed); `majority` / `majority_vote` (every disputed field had a 2–1 majority and the decision followed it); `group` / `discussed` (a three-way split, or the group overruled the majority). This is worked out from the votes, not from the rationale text.
+- `went_with_majority`: whether the decision matched the 2–1 vote.
+- `recall_check`: `yes` for filter-rejected passages.
+
+**Round 1 result:** 60 gold labels: 29 unanimous, 26 majority vote, 5 discussed. No majority was overruled.
+
+`make` won't overwrite a sheet that already has decisions typed in (use `--force` only to start over).
