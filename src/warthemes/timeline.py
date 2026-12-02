@@ -128,3 +128,68 @@ def plot_stance_timeline(table: pd.DataFrame, path, title: str, subtitle: str) -
     fig.subplots_adjust(left=0.06, right=0.88, top=0.86, bottom=0.24)
     fig.savefig(path, facecolor="white")
     plt.close(fig)
+
+
+# ---------------------------------------------------------------- theme timeline (small multiples)
+
+THEME_ORDER = ["justification", "unity_resolve", "glory_patriotism", "sacrifice_duty",
+               "peace_reconciliation", "neutral_report", "anti_war_futility", "trauma_aftermath"]
+THEME_NAMES = {
+    "justification": "Justification", "unity_resolve": "Unity & resolve",
+    "glory_patriotism": "Glory & patriotism", "sacrifice_duty": "Sacrifice & duty",
+    "peace_reconciliation": "Peace & reconciliation", "neutral_report": "Neutral report",
+    "anti_war_futility": "Anti-war / futility", "trauma_aftermath": "Trauma & aftermath",
+}
+CONFLICT_SHORT = {"civil_war": "CW", "spanish_american": "SA", "wwi": "WWI", "wwii": "WWII",
+                  "korea": "KOR", "vietnam": "VN", "gulf_war": "GULF", "iraq_afghanistan": "IRQ/AFG"}
+
+
+def theme_timeline_table(df: pd.DataFrame, themes=THEME_ORDER, n_boot: int = 2000, seed: int = 42) -> pd.DataFrame:
+    """Long table: conflict, theme, share, lo, hi, n_docs, n_passages."""
+    parts = [bootstrap_share_ci(df, "theme", t, n_boot=n_boot, seed=seed).assign(theme=t) for t in themes]
+    return pd.concat(parts, ignore_index=True)
+
+
+def plot_theme_small_multiples(table: pd.DataFrame, path, title: str, subtitle: str, footnote: str = "") -> None:
+    """One panel per theme (2 x 4), same y-scale everywhere so panels compare directly.
+    Each panel: share of passages with that theme per conflict, 95% CI band, peak labeled."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    color = STANCE_STYLE["pro"][0]  # one series per panel: the panel title carries identity
+    themes = [t for t in THEME_ORDER if t in set(table["theme"])]
+    conflicts = [c for c in CONFLICT_ORDER if c in set(table["conflict"])]
+    x = np.arange(len(conflicts))
+    ymax = min(100, np.ceil(table["hi"].max() * 10) * 10 + 5)
+    fig, axes = plt.subplots(2, 4, figsize=(14, 7.2), dpi=200, sharex=True, sharey=True)
+    fig.patch.set_facecolor("white")
+    for ax, theme in zip(axes.flat, themes):
+        t = table[table["theme"] == theme].set_index("conflict").loc[conflicts]
+        ax.fill_between(x, t["lo"] * 100, t["hi"] * 100, color=color, alpha=0.14, linewidth=0)
+        ax.plot(x, t["share"] * 100, color=color, linewidth=2, zorder=3)
+        ax.scatter(x, t["share"] * 100, s=22, color=color, edgecolor="white", linewidth=1.2, zorder=4)
+        peak = int(np.argmax(t["share"].to_numpy()))
+        ax.annotate(f"{t['share'].iloc[peak]:.0%}", (peak, t["share"].iloc[peak] * 100), xytext=(0, 8),
+                    textcoords="offset points", ha="center", fontsize=8.5, color=INK)
+        ax.set_title(THEME_NAMES[theme], loc="left", fontsize=11, color=INK, fontweight="bold")
+        ax.set_ylim(0, ymax)
+        ax.set_xlim(-0.5, len(conflicts) - 0.5)
+        ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(decimals=0))
+        ax.tick_params(colors=INK_2, length=0, labelsize=8)
+        ax.grid(axis="y", color=GRID, linewidth=0.8)
+        ax.set_axisbelow(True)
+        for side in ("top", "right", "left"):
+            ax.spines[side].set_visible(False)
+        ax.spines["bottom"].set_color(AXIS)
+    for ax in axes[-1]:
+        ax.set_xticks(x, [CONFLICT_SHORT[c] for c in conflicts], rotation=45, ha="right", rotation_mode="anchor")
+    for ax in axes.flat[len(themes):]:
+        ax.set_visible(False)
+    fig.text(0.04, 0.965, title, fontsize=15, fontweight="bold", color=INK, ha="left")
+    fig.text(0.04, 0.93, subtitle, fontsize=10, color=INK_2, ha="left")
+    if footnote:
+        fig.text(0.04, 0.02, footnote, fontsize=8, color=INK_2, ha="left")
+    fig.subplots_adjust(left=0.05, right=0.98, top=0.85, bottom=0.14, hspace=0.35, wspace=0.12)
+    fig.savefig(path, facecolor="white")
+    plt.close(fig)

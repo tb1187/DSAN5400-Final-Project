@@ -37,3 +37,15 @@ def test_stance_timeline_table_has_every_stance_and_year_span():
     assert set(t["stance"]) == {"pro", "neutral", "anti"} and len(t) == 6
     assert t.set_index(["conflict", "stance"]).at[("vietnam", "anti"), "share"] == 0.75
     assert set(t["years"]) == {"1917", "1965"}
+
+
+def test_theme_timeline_table_shares_sum_to_one_and_plot_renders(tmp_path):
+    from warthemes.timeline import THEME_ORDER, plot_theme_small_multiples, theme_timeline_table
+    themes = ["justification", "peace_reconciliation", "unity_resolve", "justification"]
+    df = make_df().assign(theme=lambda d: [themes[i % 4] for i in range(len(d))])
+    t = theme_timeline_table(df, n_boot=100)
+    assert len(t) == 2 * len(THEME_ORDER)
+    assert (t.groupby("conflict")["share"].sum().round(6) == 1).all()
+    assert ((t["lo"] <= t["share"] + 1e-9) & (t["share"] <= t["hi"] + 1e-9)).all()
+    plot_theme_small_multiples(t, tmp_path / "x.png", "t", "s", footnote="f")
+    assert (tmp_path / "x.png").stat().st_size > 0
