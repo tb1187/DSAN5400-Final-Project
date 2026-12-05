@@ -2,13 +2,7 @@
 # use identical definitions. Keys must match the Stance and Theme enums in
 # src/warthemes/schema.py (checked by tests/test_codebook.py).
 #
-# v0.3: examples added. Every example is a VERBATIM excerpt from a dev-split passage
-# (checked by tests). Example passages are excluded from labeling sheets so they can't
-# inflate agreement. The label on an example applies to the excerpt shown.
-# Bump `version` whenever a definition changes, and record which version each labeling
-# round used.
-#
-# Primary corpus: presidential speeches. Other genres are a secondary comparison and use
+# Primary corpus: presidential speeches. Other genres (future work) would use
 # the same codebook.
 
 version: 0.3

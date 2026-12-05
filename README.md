@@ -55,41 +55,120 @@ python -m warthemes.loaders.presidency download          # Download all flagged 
 python scripts/01_collect.py presidency --no-download    # parse -> data/documents.jsonl
 ```
 
-- Search terms and date ranges per conflict are in `config/presidency_queries.yaml`.
-- `select` never changes a 0 or 1 you set by hand, and `discover` can be rerun without losing them.
-- The site asks for a 10 s crawl delay, which the loader follows: discovery takes a few
-  minutes and ~300 speeches take ~50 min to download, once. After that everything comes from
-  the cache in `data/raw/presidency/html/`.
-- Cite the source: Gerhard Peters and John T. Woolley, *The American Presidency Project*.
+- All config options can be found in `config/presidency_queries.yaml`, including war names, title searches, scoring settings, etc.
+- Gerhard Peters and John T. Woolley, *The American Presidency Project*.
 
 ## Data files
 
-- **`data/documents.jsonl`** — one whole text per line (see `Document` in `src/warthemes/schema.py`).
-- **`data/passages.jsonl`** — segmented passages; document metadata is copied onto each
-  passage so no joins are needed. `split` (dev/test) is assigned per *document*.
-- **`data/labels/`** — one `.xlsx` sheet per annotator; `adjudication.xlsx`, where the group
-  settles disagreements (`scripts/adjudicate.py`); and the resulting `gold.csv`.
-  Each passage gets a **stance** and a **theme**, labeled independently. Definitions live in
-  `config/codebook.yaml`. **Agree on the codebook before labeling.**
+- `data/documents.jsonl` — one document per line 
+- `data/passages.jsonl` — chunked/segmented passages (metadata attached to each passage)
+- `data/labels/` — one `.xlsx` sheet per annotator 
+- `config/codebook.yaml` -- definitions of stance and theme labels
 
-All enums (genre, conflict, party, rights, stance, theme) are defined once in `schema.py`, and every JSONL
-line is validated on read and write.
 
-## Conventions
+## Repository layout
 
-- Logic lives in `src/warthemes/`; `scripts/` are thin entry points; `notebooks/` are for
-  exploration only.
-- Tune prompts and parameters on `split == "dev"`; report final numbers on `test`.
-- Don't commit copyrighted text: `data/raw/` is gitignored, and passages with
-  `rights: copyrighted_excerpt` should be regenerated from loaders rather than shared.
-- LLM calls go through `warthemes.llm.cached_call` so reruns are free and reproducible.
-
-## Who owns what
-
-| Area | Owner |
-|---|---|
-| Loaders: presidency, gutenberg | TBD |
-| Loaders: lyrics, news | TBD |
-| Vectorizers + clustering | TBD |
-| Evaluation + timeline | TBD |
-| Codebook + labeling coordination | TBD |
+```
+.
+├── .env.example                          #
+├── .gitignore                            #
+├── Final-Project-Deliverable-II (Blue, Moy, Hanrahan).pdf  #
+├── README.md                             #
+├── pyproject.toml                        #
+├── config/
+│   ├── codebook.yaml                     #
+│   ├── experiment.yaml                   #
+│   ├── presidency_queries.yaml           #
+│   └── prompts/
+│       ├── classify_stance_theme.txt     #
+│       ├── cluster_label.txt             #
+│       └── theme_statements.txt          #
+├── data/
+│   ├── documents.jsonl                   #
+│   ├── passages.jsonl                    #
+│   ├── cache/llm/                        #
+│   ├── raw/presidency/candidates.csv     #
+│   ├── labels/
+│   │   ├── INSTRUCTIONS.md               #
+│   │   ├── annotator_am.xlsx             #
+│   │   ├── annotator_ch.xlsx             #
+│   │   ├── annotator_tb.xlsx             #
+│   │   ├── adjudication.xlsx             #
+│   │   ├── gold.csv                      #
+│   │   └── recall_check_ids.txt          #
+│   └── llm_labels/
+│       ├── corpus_labels.csv             #
+│       ├── dev_v1/
+│       │   ├── batches/                  #
+│       │   ├── disagreements.csv         #
+│       │   ├── labels.csv                #
+│       │   ├── manifest.json             #
+│       │   └── scores.json               #
+│       └── full_v1/
+│           ├── batches/                  #
+│           ├── labels.csv                #
+│           └── manifest.json             #
+├── docs/worklog/2026-11-28.md            #
+├── notebooks/                            #
+├── results/
+│   ├── runs/                             #
+│   └── figures/
+│       ├── model_scores.{png,csv}        #
+│       ├── stance_all_passages.{png,csv} #
+│       ├── stance_war_related.{png,csv}  #
+│       └── theme_war_related.{png,csv}   #
+├── scripts/
+│   ├── 01_collect.py                     #
+│   ├── 02_segment.py                     #
+│   ├── 03_sample_for_labeling.py         #
+│   ├── 04_model_scores.py                #
+│   ├── 05_timeline.py                    #
+│   ├── adjudicate.py                     #
+│   ├── check_agreement.py                #
+│   ├── check_labels.py                   #
+│   ├── llm_label.py                      #
+│   └── train_baseline.py                 #
+├── src/warthemes/
+│   ├── __init__.py                       #
+│   ├── adjudicate.py                     #
+│   ├── classify.py                       #
+│   ├── cluster.py                        #
+│   ├── codebook.py                       #
+│   ├── collect.py                        #
+│   ├── evaluate.py                       #
+│   ├── filters.py                        #
+│   ├── io.py                             #
+│   ├── label.py                          #
+│   ├── labelsheet.py                     #
+│   ├── llm.py                            #
+│   ├── llm_classify.py                   #
+│   ├── model_scores.py                   #
+│   ├── schema.py                         #
+│   ├── segment.py                        #
+│   ├── timeline.py                       #
+│   ├── loaders/
+│   │   ├── __init__.py                   #
+│   │   ├── base.py                       #
+│   │   ├── chronicling_america.py        #
+│   │   ├── guardian.py                   #
+│   │   ├── gutenberg.py                  #
+│   │   ├── lyrics.py                     #
+│   │   └── presidency.py                 #
+│   └── vectorize/
+│       ├── __init__.py                   #
+│       ├── embed.py                      #
+│       ├── llm_theme.py                  #
+│       └── tfidf.py                      #
+└── tests/
+    ├── test_adjudicate.py                #
+    ├── test_classify.py                  #
+    ├── test_codebook.py                  #
+    ├── test_collect.py                   #
+    ├── test_filters.py                   #
+    ├── test_labelsheet.py                #
+    ├── test_llm_classify.py              #
+    ├── test_presidency.py                #
+    ├── test_schema.py                    #
+    ├── test_segment_evaluate.py          #
+    └── test_timeline.py                  #
+```
