@@ -6,16 +6,21 @@ Reports progress, any invalid rows (with line numbers), and the label distributi
 Run it as often as you like; it never modifies the file.
 """
 
+import logging
 import sys
 
 import pandas as pd
 from pydantic import ValidationError
 
 from warthemes.io import read_label_table
+from warthemes.log import setup_logging
 from warthemes.schema import Label
+
+logger = logging.getLogger("check_labels")
 
 
 def main() -> None:
+    setup_logging()
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     path = sys.argv[1]
@@ -32,16 +37,15 @@ def main() -> None:
             msgs = "; ".join(f"{'.'.join(map(str, x['loc']))}: {x['msg']}" for x in e.errors())
             errors.append(f"  line {line} ({row.get('passage_id')}): {msgs}")
 
-    print(f"{path}: {len(done)} of {len(df)} labeled, {len(errors)} with errors")
+    logger.info(f"{path}: {len(done)} of {len(df)} labeled, {len(errors)} with errors")
     if errors:
-        print("Fix these rows:")
-        print("\n".join(errors))
+        logger.warning("Fix these rows:\n%s", "\n".join(errors))
     if done:
         labels = pd.DataFrame([l.model_dump() for l in done])
-        print("\nstance:", labels["stance"].value_counts().to_dict())
-        print("theme: ", labels["theme"].value_counts().to_dict())
+        logger.info(f"stance: {labels['stance'].value_counts().to_dict()}")
+        logger.info(f"theme:  {labels['theme'].value_counts().to_dict()}")
     if len(done) == len(df) and not errors:
-        print("\nAll done. Hand it in (see data/labels/INSTRUCTIONS.md).")
+        logger.info("All done. Hand it in (see data/labels/INSTRUCTIONS.md).")
 
 
 if __name__ == "__main__":

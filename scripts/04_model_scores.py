@@ -8,6 +8,8 @@ passage is scored by a model that was trained on it. Writes results/figures/mode
 95% CIs resample whole speeches.
 """
 
+import logging
+
 import pandas as pd
 
 from warthemes import DATA_DIR, LABELS_DIR, PASSAGES_PATH, RESULTS_DIR
@@ -18,12 +20,16 @@ from warthemes.classify import (
     training_labels,
 )
 from warthemes.io import passages_df
+from warthemes.log import setup_logging
 from warthemes.model_scores import plot_scores, score_table
+
+logger = logging.getLogger("04_model_scores")
 
 OUT = RESULTS_DIR / "figures"
 
 
 def main() -> None:
+    setup_logging()
     passages = passages_df(PASSAGES_PATH)
     gold = pd.read_csv(LABELS_DIR / "gold.csv", dtype=str, keep_default_na=False)[["passage_id", *TARGETS]]
     gold = gold.merge(passages[["passage_id", "doc_id"]], on="passage_id", validate="one_to_one")
@@ -40,8 +46,8 @@ def main() -> None:
     table.to_csv(OUT / "model_scores.csv", index=False)
     plot_scores(table, OUT / "model_scores.png", "Classifier scores",
                 f"Against the group's majority-vote labels ({len(gold)} passages) · lines: 95% CI")
-    print(table.pivot_table(index=["target", "source"], columns="metric", values="value", sort=False).round(3))
-    print(f"[ok] {OUT / 'model_scores.png'}")
+    logger.info("\n%s", table.pivot_table(index=["target", "source"], columns="metric", values="value", sort=False).round(3))
+    logger.info(f"wrote {OUT / 'model_scores.png'}")
 
 
 if __name__ == "__main__":

@@ -38,6 +38,18 @@ ruff check .
 ruff check --fix .
 ```
 
+## Logging
+All scripts log with `logging` to stdout, with format `LEVEL [logger] message`:
+Run a script with `LOG_LEVEL` environment variable 
+
+```bash
+LOG_LEVEL=WARNING python scripts/01_collect.py   
+LOG_LEVEL=DEBUG python scripts/01_collect.py    
+```
+
+See `src/warthemes/log.py` 
+- All loggers call `setup_logging()` at the start of the file
+
 ## Architecture
 
 Mermaid charts for the overall flow of the project/pipeline.
@@ -169,6 +181,7 @@ python scripts/01_collect.py presidency --no-download    # parse -> data/documen
 │   ├── labelsheet.py                     # write .xlsx labeling sheets 
 │   ├── llm.py                            # prompt helpers and one Anthropic API call
 │   ├── llm_classify.py                   # Claude labeler: batches, prompt, response parsing, scoring
+│   ├── log.py                            # setup_logging(): log format and LOG_LEVEL
 │   ├── model_scores.py                   # score table and chart for step 4
 │   ├── schema.py                         # record types and allowed values (genres, conflicts, stances, themes)
 │   ├── segment.py                        # chunking and dev/test split

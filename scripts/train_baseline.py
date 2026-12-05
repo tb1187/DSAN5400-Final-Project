@@ -14,6 +14,7 @@ round-2 test labels.
 
 import argparse
 import json
+import logging
 from datetime import datetime
 
 import pandas as pd
@@ -30,6 +31,9 @@ from warthemes.classify import (
     training_labels,
 )
 from warthemes.io import passages_df
+from warthemes.log import setup_logging
+
+logger = logging.getLogger("train_baseline")
 
 
 def fmt(m: dict) -> str:
@@ -39,6 +43,7 @@ def fmt(m: dict) -> str:
 
 
 def main() -> None:
+    setup_logging()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--predict", action="store_true", help="fit on all labels and label every passage")
     ap.add_argument("--C", type=float, default=DEFAULTS["C"])
@@ -49,7 +54,7 @@ def main() -> None:
     sheets = [p for p in sorted(LABELS_DIR.glob("annotator_*.xlsx")) if p.stem.count("_") == 1]
     passages = passages_df(PASSAGES_PATH)
     df = training_labels(sheets, LABELS_DIR / "gold.csv", passages)
-    print(f"{len(df)} labeled passages from {df.doc_id.nunique()} speeches "
+    logger.info(f"{len(df)} labeled passages from {df.doc_id.nunique()} speeches "
           f"({(df.label_source == 'gold').sum()} gold, {(df.label_source != 'gold').sum()} single-annotator)")
 
     run = RESULTS_DIR / "runs" / f"baseline_{datetime.now():%Y%m%d-%H%M%S}"
@@ -70,15 +75,14 @@ def main() -> None:
         metrics[target] = {"all_labeled": allm, "gold_only": goldm, "top_features": top_features(model)}
 
         lo, hi = allm["ci95"]["macro_f1"]
-        print(f"\n{target.upper()}  (dev, grouped 5-fold CV)")
-        print(f"  all {allm['n']:>3}: {fmt(allm)}   macro-F1 95% CI [{lo:.2f}, {hi:.2f}]")
-        print(f"  gold {goldm['n']:>2}: {fmt(goldm)}")
-        print("  per class (P / R / F1, support):")
+        logger.info(f"{target.upper()}  (dev, grouped 5-fold CV)")
+        logger.info(f"all {allm['n']:>3}: {fmt(allm)}   macro-F1 95% CI [{lo:.2f}, {hi:.2f}]")
+        logger.info(f"gold {goldm['n']:>2}: {fmt(goldm)}")
+        logger.info("per class (P / R / F1, support):")
         for lab, c in allm["per_class"].items():
-            print(f"    {lab:<22} {c['precision']:.2f} / {c['recall']:.2f} / {c['f1']:.2f}   {c['support']}")
+            logger.info(f"{lab:<22} {c['precision']:.2f} / {c['recall']:.2f} / {c['f1']:.2f}   {c['support']}")
         cm = pd.DataFrame(allm["confusion"], index=allm["labels"], columns=allm["labels"])
-        print("  confusion (rows = true, cols = predicted):")
-        print("    " + cm.to_string().replace("\n", "\n    "))
+        logger.info("confusion (rows = true, cols = predicted):\n    %s", cm.to_string().replace("\n", "\n    "))
 
     (run / "metrics.json").write_text(json.dumps(metrics, indent=2))
     oof.to_csv(run / "oof_predictions.csv", index=False)
@@ -89,8 +93,8 @@ def main() -> None:
             model = make_model(cfg, args.seed).fit(df["text"], df[target])
             out[target] = model.predict(passages["text"])
         out.to_csv(run / "predictions.csv", index=False)
-        print(f"\nlabeled all {len(out)} passages")
-    print(f"\nwrote {run}")
+        logger.info(f"labeled all {len(out)} passages")
+    logger.info(f"wrote {run}")
 
 
 if __name__ == "__main__":

@@ -11,15 +11,20 @@ documents are kept and a warning is printed. Use --force when shrinking is inten
 """
 
 import argparse
+import logging
 import sys
 
 from warthemes import DOCUMENTS_PATH
 from warthemes.collect import merge_source
 from warthemes.io import read_documents, write_jsonl
 from warthemes.loaders import ALL_LOADERS
+from warthemes.log import setup_logging
+
+logger = logging.getLogger("01_collect")
 
 
 def main() -> None:
+    setup_logging()
     ap = argparse.ArgumentParser()
     ap.add_argument("sources", nargs="*", default=list(ALL_LOADERS))
     ap.add_argument("--no-download", action="store_true")
@@ -38,16 +43,16 @@ def main() -> None:
                 loader.download()
             new = list(loader.load())
         except NotImplementedError:
-            print(f"[skip] {name}: loader not implemented yet")
+            logger.warning(f"{name}: loader not implemented yet")
             continue
         docs, warning = merge_source(docs, name, new, force=args.force)
         if warning:
-            print(f"[keep] {warning}")
+            logger.warning(warning)
         else:
-            print(f"[ok]   {name}: {len(new)} documents")
+            logger.info(f"{name}: {len(new)} documents")
 
     n = write_jsonl(sorted(docs, key=lambda d: d.doc_id), DOCUMENTS_PATH, unique_key="doc_id")
-    print(f"wrote {n} documents -> {DOCUMENTS_PATH}")
+    logger.info(f"wrote {n} documents -> {DOCUMENTS_PATH}")
 
 
 if __name__ == "__main__":

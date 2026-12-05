@@ -13,6 +13,7 @@ No model is involved: every gold label is either unanimous or decided by the gro
 
 from __future__ import annotations
 
+import logging
 from collections import Counter
 from pathlib import Path
 
@@ -30,6 +31,8 @@ from .labelsheet import (
     _row_height,
 )
 from .schema import Label, Stance, Theme
+
+logger = logging.getLogger(__name__)
 
 FIELDS = ("stance", "theme")
 SHEET = "adjudication"
@@ -59,7 +62,7 @@ def shared_passages(labels: pd.DataFrame) -> pd.DataFrame:
     # a secondary theme equal to the theme adds nothing; treat it as blank rather than fail
     same = shared["secondary_theme"].ne("") & shared["secondary_theme"].eq(shared["theme"])
     for row in shared[same].to_dict("records"):
-        print(f"[note] {row['annotator']} {row['passage_id']}: secondary_theme repeats theme; ignored")
+        logger.warning(f"{row['annotator']} {row['passage_id']}: secondary_theme repeats theme; ignored")
     shared = shared.assign(secondary_theme=shared["secondary_theme"].mask(same, ""))
     for row in shared.to_dict("records"):
         try:

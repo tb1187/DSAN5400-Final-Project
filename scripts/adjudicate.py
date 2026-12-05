@@ -15,6 +15,7 @@ field) or `group` (three-way split or majority overruled), with the rationale in
 """
 
 import argparse
+import logging
 import tempfile
 from pathlib import Path
 
@@ -28,6 +29,9 @@ from warthemes.adjudicate import (
     sheet_has_decisions,
     write_adjudication_sheet,
 )
+from warthemes.log import setup_logging
+
+logger = logging.getLogger("adjudicate")
 
 SHEET_PATH = LABELS_DIR / "adjudication.xlsx"
 GOLD_PATH = LABELS_DIR / "gold.csv"
@@ -35,6 +39,7 @@ RECALL_PATH = LABELS_DIR / "recall_check_ids.txt"
 
 
 def main() -> None:
+    setup_logging()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["make", "status", "apply"])
     ap.add_argument("--force", action="store_true", help="make: overwrite a sheet that has decisions in it")
@@ -58,18 +63,18 @@ def main() -> None:
         write_adjudication_sheet(table, SHEET_PATH, recall)
         n_stance = table["disputed"].str.contains("stance").sum()
         n_theme = table["disputed"].str.contains("theme").sum()
-        print(f"{n_shared} shared passages: {n_shared - len(table)} unanimous, {len(table)} to discuss "
+        logger.info(f"{n_shared} shared passages: {n_shared - len(table)} unanimous, {len(table)} to discuss "
               f"({n_stance} stance, {n_theme} theme)")
-        print(f"wrote {SHEET_PATH}")
+        logger.info(f"wrote {SHEET_PATH}")
         return
 
     if not SHEET_PATH.exists():
         raise SystemExit(f"{SHEET_PATH} not found; run `make` first")
     gold, problems = build_gold(shared, read_decisions(SHEET_PATH), recall)
     decided = gold["resolution"].isin(["majority_vote", "discussed"]).sum()
-    print(f"{decided} of {len(table)} disputes decided; {n_shared - len(table)} unanimous")
+    logger.info(f"{decided} of {len(table)} disputes decided; {n_shared - len(table)} unanimous")
     if problems:
-        print("Still to do:\n  " + "\n  ".join(problems))
+        logger.warning("Still to do:\n  %s", "\n  ".join(problems))
     if args.command == "status" or problems:
         if args.command == "apply":
             raise SystemExit("gold.csv not written")
@@ -79,9 +84,9 @@ def main() -> None:
         gold.to_csv(tmp.name, index=False)
     Path(tmp.name).replace(GOLD_PATH)
     overturned = (gold["went_with_majority"] == "no").sum()
-    print(f"wrote {GOLD_PATH}: {len(gold)} labels", gold["resolution"].value_counts().to_dict())
-    print(f"the group overruled a majority vote on {overturned}")
-    print("stance:", gold["stance"].value_counts().to_dict())
+    logger.info(f"wrote {GOLD_PATH}: {len(gold)} labels {gold['resolution'].value_counts().to_dict()}")
+    logger.info(f"the group overruled a majority vote on {overturned}")
+    logger.info(f"stance: {gold['stance'].value_counts().to_dict()}")
 
 
 if __name__ == "__main__":

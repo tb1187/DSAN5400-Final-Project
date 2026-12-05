@@ -16,6 +16,7 @@ the text column and not look it up.
 """
 
 import argparse
+import logging
 
 import pandas as pd
 
@@ -24,6 +25,9 @@ from warthemes.codebook import example_passage_ids
 from warthemes.filters import war_related
 from warthemes.io import passages_df
 from warthemes.labelsheet import write_label_sheet
+from warthemes.log import setup_logging
+
+logger = logging.getLogger("03_sample_for_labeling")
 
 
 def stratified(df: pd.DataFrame, n: int, seed: int) -> pd.DataFrame:
@@ -39,6 +43,7 @@ def stratified(df: pd.DataFrame, n: int, seed: int) -> pd.DataFrame:
 
 
 def main() -> None:
+    setup_logging()
     ap = argparse.ArgumentParser()
     ap.add_argument("--annotators", nargs="+", required=True)
     ap.add_argument("--overlap", type=int, default=50)
@@ -64,17 +69,17 @@ def main() -> None:
     examples = example_passage_ids()
     n_before = len(df)
     df = df[~df["passage_id"].isin(examples)]
-    print(f"[codebook] excluded {n_before - len(df)} passages used as codebook examples")
+    logger.info(f"[codebook] excluded {n_before - len(df)} passages used as codebook examples")
 
     recall = df.iloc[0:0]
     if args.war_related_only:
         keep = df["text"].apply(war_related)
         rejected = df[~keep]
         df = df[keep]
-        print(f"[filter] {int(keep.sum())} war-related passages kept, {len(rejected)} rejected")
+        logger.info(f"[filter] {int(keep.sum())} war-related passages kept, {len(rejected)} rejected")
         if args.recall_check and len(rejected):
             recall = rejected.sample(min(args.recall_check, len(rejected)), random_state=args.seed)
-            print(f"[filter] {len(recall)} rejected passages added to the overlap set as a recall check "
+            logger.info(f"[filter] {len(recall)} rejected passages added to the overlap set as a recall check "
                   "(their passage_ids are listed in data/labels/recall_check_ids.txt)")
 
     overlap = pd.concat([stratified(df, args.overlap, args.seed), recall])
@@ -88,13 +93,13 @@ def main() -> None:
         suffix = f"_{args.suffix}" if args.suffix else ""
         path = LABELS_DIR / f"annotator_{name}{suffix}.xlsx"
         if path.exists():
-            print(f"[skip] {path} already exists; not overwriting someone's labels")
+            logger.warning(f"{path} already exists; not overwriting someone's labels")
             continue
         own = stratified(remaining, args.per_annotator, args.seed + i + 1)
         remaining = remaining.drop(own.index)
         rows = pd.concat([overlap, own]).sample(frac=1, random_state=args.seed + i)
         write_label_sheet(rows, path, annotator=name)
-        print(f"[ok]   {path}: {len(rows)} passages ({len(overlap)} shared)")
+        logger.info(f"{path}: {len(rows)} passages ({len(overlap)} shared)")
 
 
 if __name__ == "__main__":

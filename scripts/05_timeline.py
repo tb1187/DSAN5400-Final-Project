@@ -15,9 +15,12 @@ Writes PNGs and the plotted numbers (CSV, the table view) to results/figures/.
 95% CIs resample whole speeches within each conflict.
 """
 
+import logging
+
 import pandas as pd
 
 from warthemes import DATA_DIR, RESULTS_DIR
+from warthemes.log import setup_logging
 from warthemes.timeline import (
     THEME_ORDER,
     plot_stance_timeline,
@@ -26,11 +29,14 @@ from warthemes.timeline import (
     theme_timeline_table,
 )
 
+logger = logging.getLogger("05_timeline")
+
 LABELS = DATA_DIR / "llm_labels" / "corpus_labels.csv"
 OUT = RESULTS_DIR / "figures"
 
 
 def main() -> None:
+    setup_logging()
     df = pd.read_csv(LABELS, keep_default_na=False)
     OUT.mkdir(parents=True, exist_ok=True)
     versions = {
@@ -43,8 +49,8 @@ def main() -> None:
         table.to_csv(OUT / f"{name}.csv", index=False)
         plot_stance_timeline(table, OUT / f"{name}.png", title, subtitle.strip())
         wide = table.pivot(index="conflict", columns="stance", values="share").loc[table["conflict"].unique()]
-        print(f"\n{name}  ({len(sub)} passages)\n{(wide * 100).round(0).to_string()}")
-        print(f"[ok] {OUT / (name + '.png')}")
+        logger.info(f"{name}  ({len(sub)} passages)\n{(wide * 100).round(0).to_string()}")
+        logger.info(f"wrote {OUT / (name + '.png')}")
 
     war = df[df["theme"] != "other"]
     table = theme_timeline_table(war)
@@ -52,8 +58,8 @@ def main() -> None:
     plot_theme_small_multiples(table, OUT / "theme_war_related.png", "Theme by conflict",
                                "Share of passages about war · bands: 95% CI")
     wide = table.pivot(index="conflict", columns="theme", values="share").loc[table["conflict"].unique(), THEME_ORDER]
-    print(f"\ntheme_war_related  ({len(war)} passages)\n{(wide * 100).round(0).to_string()}")
-    print(f"[ok] {OUT / 'theme_war_related.png'}")
+    logger.info(f"theme_war_related  ({len(war)} passages)\n{(wide * 100).round(0).to_string()}")
+    logger.info(f"wrote {OUT / 'theme_war_related.png'}")
 
 
 if __name__ == "__main__":

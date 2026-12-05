@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import logging
 import random
 import re
 import time
@@ -40,8 +41,11 @@ import yaml
 from bs4 import BeautifulSoup
 
 from .. import CONFIG_DIR
+from ..log import setup_logging
 from ..schema import Document
 from .base import Loader, clean_text, count_words
+
+logger = logging.getLogger("warthemes.loaders.presidency")  # not __name__: it is "__main__" under python -m
 
 BASE_URL = "https://www.presidency.ucsb.edu"
 SEARCH_URL = f"{BASE_URL}/advanced-search"
@@ -317,12 +321,12 @@ class PresidencyLoader(Loader):
                 elif hit:
                     r["include"], r["notes"] = "0", f"auto-excluded: {hit}"
             found.extend(rows)
-            print(f"[discover] {conflict}: {len(rows)} results")
+            logger.info(f"[discover] {conflict}: {len(rows)} results")
 
         new = pd.DataFrame(found, columns=CANDIDATE_COLUMNS).drop_duplicates("url")
         merged = self._merge_candidates(new)
         merged.to_csv(self.candidates_path, index=False)
-        print(f"[discover] wrote {len(merged)} candidates -> {self.candidates_path}")
+        logger.info(f"[discover] wrote {len(merged)} candidates -> {self.candidates_path}")
         return merged
 
     def _search_window(self, terms: str, start: dt.date, end: dt.date, min_days: int = 14) -> list[dict]:
@@ -347,9 +351,9 @@ class PresidencyLoader(Loader):
             if not has_next:
                 return rows
         if (end - start).days < min_days:
-            print(f"  [warn] {start}..{end} still over the cap; some results not fetched")
+            logger.warning(f"{start}..{end} still over the cap; some results not fetched")
             return rows
-        print(f"  [split] {start}..{end} over the cap; splitting")
+        logger.info(f"[split] {start}..{end} over the cap; splitting")
         return [r for s, e in split_window(start, end) for r in self._search_window(terms, s, e, min_days)]
 
     def _merge_candidates(self, new: pd.DataFrame) -> pd.DataFrame:
@@ -402,7 +406,7 @@ class PresidencyLoader(Loader):
             need = per_conflict - have
             blank = group[group["include"] == ""]
             if need <= 0 or blank.empty:
-                print(f"[select] {conflict}: {have} included, nothing to add")
+                logger.info(f"[select] {conflict}: {have} included, nothing to add")
                 continue
             spec = self.queries["conflicts"].get(conflict, {})
             terms = (spec.get("title_terms") or spec.get("any_terms", "")).split()
@@ -424,11 +428,11 @@ class PresidencyLoader(Loader):
             df.loc[chosen, "include"] = "1"
             df.loc[chosen, "notes"] = "auto-selected"
             n_major = sum(score(df.at[i, "title"]) >= 2 for i in chosen)
-            print(f"[select] {conflict}: {have} -> {have + len(chosen)} included "
+            logger.info(f"[select] {conflict}: {have} -> {have + len(chosen)} included "
                   f"({n_major} major addresses)")
             if stratify:
                 counts = df.loc[group.index].query("include == '1'")["president"].value_counts()
-                print("         " + ", ".join(f"{k}: {v}" for k, v in counts.items()))
+                logger.info("  %s", ", ".join(f"{k}: {v}" for k, v in counts.items()))
 
         df.to_csv(self.candidates_path, index=False)
         return df
@@ -439,29 +443,29 @@ class PresidencyLoader(Loader):
         mask = df["notes"] == "auto-selected"
         df.loc[mask, ["include", "notes"]] = ""
         df.to_csv(self.candidates_path, index=False)
-        print(f"[select] cleared {int(mask.sum())} auto-selected rows")
+        logger.info(f"[select] cleared {int(mask.sum())} auto-selected rows")
         return int(mask.sum())
 
     # ---- step 3: download (called by scripts/01_collect.py) -------------------------
 
     def download(self) -> None:
         if not self.candidates_path.exists():
-            print("[presidency] no candidates.csv yet; run discover (and select) first")
+            logger.warning("no candidates.csv yet; run discover (and select) first")
             return
         todo = self.read_candidates().query("include == '1'")
         self.html_dir.mkdir(parents=True, exist_ok=True)
         missing = [u for u in todo["url"] if not (self.html_dir / url_to_filename(u)).exists()]
-        print(f"[presidency] {len(todo)} included, {len(missing)} to download "
+        logger.info(f"{len(todo)} included, {len(missing)} to download "
               f"(~{len(missing) * CRAWL_DELAY_S / 60:.0f} min)")
         for i, url in enumerate(missing, 1):
             try:
                 html = self.http.get(url).text
             except requests.RequestException as e:
-                print(f"  [fail] {url}: {e}")
+                logger.warning(f"{url}: {e}")
                 continue
             (self.html_dir / url_to_filename(url)).write_text(html, encoding="utf-8")
             if i % 25 == 0:
-                print(f"  {i}/{len(missing)}")
+                logger.info(f"{i}/{len(missing)}")
 
     # ---- parse ----------------------------------------------------------------------
 
@@ -469,7 +473,7 @@ class PresidencyLoader(Loader):
         todo = self.read_candidates().query("include == '1'")
         missing = [u for u in todo["url"] if not (self.html_dir / url_to_filename(u)).exists()]
         if missing:
-            print(f"  [missing] {len(missing)} of {len(todo)} included pages aren't downloaded "
+            logger.warning(f"{len(missing)} of {len(todo)} included pages aren't downloaded "
                   f"(e.g. {missing[0]}); run `python -m warthemes.loaders.presidency download`")
         for row in todo.itertuples():
             path = self.html_dir / url_to_filename(row.url)
@@ -478,7 +482,7 @@ class PresidencyLoader(Loader):
             try:
                 doc = self.parse_to_document(path.read_text(encoding="utf-8"), row.url, row.conflict)
             except ValueError as e:
-                print(f"  [skip] {row.url}: {e}")
+                logger.warning(f"{row.url}: {e}")
                 continue
             if doc is not None:
                 yield doc
@@ -486,7 +490,7 @@ class PresidencyLoader(Loader):
     def parse_to_document(self, html: str, url: str, conflict: str) -> Document | None:
         meta = parse_document(html, url)
         if not meta["is_president"]:
-            print(f"  [skip] not a presidential document: {url}")
+            logger.warning(f"not a presidential document: {url}")
             return None
         if meta["date"] is None:
             raise ValueError("no date on page")
@@ -536,6 +540,7 @@ def _round_robin(ranked: list, group: pd.DataFrame, need: int) -> list:
 # --------------------------------------------------------------------------------------
 
 def main() -> None:
+    setup_logging()
     ap = argparse.ArgumentParser(prog="python -m warthemes.loaders.presidency")
     sub = ap.add_subparsers(dest="cmd", required=True)
     d = sub.add_parser("discover", help="search the site and write candidates.csv")
@@ -562,7 +567,7 @@ def main() -> None:
     elif args.cmd == "status":
         df = loader.read_candidates()
         df["include"] = df["include"].replace({"": "blank", "0": "excluded", "1": "included"})
-        print(pd.crosstab(df["conflict"], df["include"], margins=True))
+        logger.info("\n%s", pd.crosstab(df["conflict"], df["include"], margins=True))
 
 
 if __name__ == "__main__":
