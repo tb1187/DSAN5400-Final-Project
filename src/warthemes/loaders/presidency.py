@@ -59,19 +59,53 @@ CANDIDATE_COLUMNS = ["url", "title", "date", "president", "conflict", "include",
 # unambiguous, unlike display names. Pre-1828 parties and the 1864 National Union ticket
 # don't map onto the enum cleanly; see notes.
 PARTY_BY_ORDINAL: dict[int, str] = {
-    1: "other", 2: "other", 3: "other", 4: "other", 5: "other", 6: "other",
-    7: "democratic", 8: "democratic", 9: "whig", 10: "whig", 11: "democratic",
-    12: "whig", 13: "whig", 14: "democratic", 15: "democratic",
+    1: "other",
+    2: "other",
+    3: "other",
+    4: "other",
+    5: "other",
+    6: "other",
+    7: "democratic",
+    8: "democratic",
+    9: "whig",
+    10: "whig",
+    11: "democratic",
+    12: "whig",
+    13: "whig",
+    14: "democratic",
+    15: "democratic",
     16: "republican",
     17: "democratic",  # Andrew Johnson: a Democrat elected on the National Union ticket
-    18: "republican", 19: "republican", 20: "republican", 21: "republican",
-    22: "democratic", 23: "republican", 24: "democratic", 25: "republican",
-    26: "republican", 27: "republican", 28: "democratic", 29: "republican",
-    30: "republican", 31: "republican", 32: "democratic", 33: "democratic",
-    34: "republican", 35: "democratic", 36: "democratic", 37: "republican",
-    38: "republican", 39: "democratic", 40: "republican", 41: "republican",
-    42: "democratic", 43: "republican", 44: "democratic", 45: "republican",
-    46: "democratic", 47: "republican",
+    18: "republican",
+    19: "republican",
+    20: "republican",
+    21: "republican",
+    22: "democratic",
+    23: "republican",
+    24: "democratic",
+    25: "republican",
+    26: "republican",
+    27: "republican",
+    28: "democratic",
+    29: "republican",
+    30: "republican",
+    31: "republican",
+    32: "democratic",
+    33: "democratic",
+    34: "republican",
+    35: "democratic",
+    36: "democratic",
+    37: "republican",
+    38: "republican",
+    39: "democratic",
+    40: "republican",
+    41: "republican",
+    42: "democratic",
+    43: "republican",
+    44: "democratic",
+    45: "republican",
+    46: "democratic",
+    47: "republican",
 }
 
 # Sitting presidents by start of term, using the site's display names. Used at discovery to
@@ -127,6 +161,7 @@ def sitting_president(date: str) -> str | None:
 
 def is_sitting_president(name: str, date: str) -> bool:
     # the site adds suffixes like "Donald J. Trump (1st Term)"
+    """True if `name` was the sitting president on `date`."""
     base = re.sub(r"\s*\(.*?\)\s*$", "", name).strip()
     return base == sitting_president(date)
 
@@ -144,16 +179,19 @@ _STAGE_RE = re.compile(
 # HTTP
 # --------------------------------------------------------------------------------------
 
+
 class PoliteSession:
     """requests.Session that waits CRAWL_DELAY_S between requests and retries on 429/5xx."""
 
     def __init__(self, delay: float = CRAWL_DELAY_S, max_retries: int = 3):
+        """Set the delay between requests, the retry count and the User-Agent."""
         self.delay, self.max_retries = delay, max_retries
         self.session = requests.Session()
         self.session.headers["User-Agent"] = USER_AGENT
         self._last = 0.0
 
     def get(self, url: str, **kwargs) -> requests.Response:
+        """GET `url` after the crawl delay; retry on 429 and 5xx with a longer wait."""
         for attempt in range(self.max_retries + 1):
             wait = self._last + self.delay - time.monotonic()
             if wait > 0:
@@ -172,6 +210,7 @@ class PoliteSession:
 # Parsing (pure functions; tested without network)
 # --------------------------------------------------------------------------------------
 
+
 def parse_search_results(html: str) -> tuple[list[dict], bool]:
     """Rows from an advanced-search results page, and whether a next page exists."""
     soup = BeautifulSoup(html, "html.parser")
@@ -184,12 +223,16 @@ def parse_search_results(html: str) -> tuple[list[dict], bool]:
             link = tr.select_one("td.views-field-title a[href^='/documents/']")
             if not (date_td and link):
                 continue
-            rows.append({
-                "url": urljoin(BASE_URL, link["href"]),
-                "title": link.get_text(" ", strip=True),
-                "date": dt.datetime.strptime(date_td.get_text(strip=True), "%b %d, %Y").date().isoformat(),
-                "president": person_td.get_text(" ", strip=True) if person_td else "",
-            })
+            rows.append(
+                {
+                    "url": urljoin(BASE_URL, link["href"]),
+                    "title": link.get_text(" ", strip=True),
+                    "date": dt.datetime.strptime(date_td.get_text(strip=True), "%b %d, %Y")
+                    .date()
+                    .isoformat(),
+                    "president": person_td.get_text(" ", strip=True) if person_td else "",
+                }
+            )
     has_next = soup.select_one("ul.pagination li.next a, li.pager-next a") is not None
     return rows, has_next
 
@@ -277,10 +320,14 @@ def year_windows(start: dt.date, end: dt.date) -> list[tuple[dt.date, dt.date]]:
 # Loader
 # --------------------------------------------------------------------------------------
 
+
 class PresidencyLoader(Loader):
+    """Loader for The American Presidency Project: discover, select, download and parse speeches."""
+
     source = "presidency"
 
     def __init__(self, raw_dir: Path | None = None, queries_path: Path | None = None):
+        """Set the HTML cache, candidates.csv path and search queries."""
         super().__init__(raw_dir)
         self.html_dir = self.raw_dir / "html"
         self.candidates_path = self.raw_dir / "candidates.csv"
@@ -291,6 +338,7 @@ class PresidencyLoader(Loader):
 
     @property
     def http(self) -> PoliteSession:
+        """The HTTP session, made on first use."""
         if self._http is None:
             self._http = PoliteSession()
         return self._http
@@ -374,6 +422,7 @@ class PresidencyLoader(Loader):
         return out[CANDIDATE_COLUMNS].sort_values(["conflict", "date"]).reset_index(drop=True)
 
     def read_candidates(self) -> pd.DataFrame:
+        """Read candidates.csv as strings; raise an error if discover has not run."""
         if not self.candidates_path.exists():
             raise FileNotFoundError(
                 f"{self.candidates_path} not found; run "
@@ -414,9 +463,12 @@ class PresidencyLoader(Loader):
             term_re = re.compile(r"\b(?:" + "|".join(map(re.escape, terms)) + r")\b") if terms else None
 
             def score(title: str) -> int:  # called only within this loop iteration
-                return ((2 if any(p.search(title) for p in priority) else 0)
-                        + (1 if term_re and term_re.search(title) else 0)  # noqa: B023
-                        - (3 if any(p.search(title) for p in demote) else 0))
+                """Score a title: +2 major address, +1 names the conflict, -3 routine."""
+                return (
+                    (2 if any(p.search(title) for p in priority) else 0)
+                    + (1 if term_re and term_re.search(title) else 0)  # noqa: B023
+                    - (3 if any(p.search(title) for p in demote) else 0)
+                )
 
             ranked = sorted(blank.index, key=lambda i: (-score(blank.at[i, "title"]), rng.random()))
             if stratify == "president":
@@ -428,8 +480,9 @@ class PresidencyLoader(Loader):
             df.loc[chosen, "include"] = "1"
             df.loc[chosen, "notes"] = "auto-selected"
             n_major = sum(score(df.at[i, "title"]) >= 2 for i in chosen)
-            logger.info(f"[select] {conflict}: {have} -> {have + len(chosen)} included "
-                  f"({n_major} major addresses)")
+            logger.info(
+                f"[select] {conflict}: {have} -> {have + len(chosen)} included ({n_major} major addresses)"
+            )
             if stratify:
                 counts = df.loc[group.index].query("include == '1'")["president"].value_counts()
                 logger.info("  %s", ", ".join(f"{k}: {v}" for k, v in counts.items()))
@@ -449,14 +502,16 @@ class PresidencyLoader(Loader):
     # ---- step 3: download (called by scripts/01_collect.py) -------------------------
 
     def download(self) -> None:
+        """Download each include=1 page that is not in the HTML cache yet."""
         if not self.candidates_path.exists():
             logger.warning("no candidates.csv yet; run discover (and select) first")
             return
         todo = self.read_candidates().query("include == '1'")
         self.html_dir.mkdir(parents=True, exist_ok=True)
         missing = [u for u in todo["url"] if not (self.html_dir / url_to_filename(u)).exists()]
-        logger.info(f"{len(todo)} included, {len(missing)} to download "
-              f"(~{len(missing) * CRAWL_DELAY_S / 60:.0f} min)")
+        logger.info(
+            f"{len(todo)} included, {len(missing)} to download (~{len(missing) * CRAWL_DELAY_S / 60:.0f} min)"
+        )
         for i, url in enumerate(missing, 1):
             try:
                 html = self.http.get(url).text
@@ -470,11 +525,14 @@ class PresidencyLoader(Loader):
     # ---- parse ----------------------------------------------------------------------
 
     def load(self) -> Iterator[Document]:
+        """Parse each downloaded include=1 page into a Document."""
         todo = self.read_candidates().query("include == '1'")
         missing = [u for u in todo["url"] if not (self.html_dir / url_to_filename(u)).exists()]
         if missing:
-            logger.warning(f"{len(missing)} of {len(todo)} included pages aren't downloaded "
-                  f"(e.g. {missing[0]}); run `python -m warthemes.loaders.presidency download`")
+            logger.warning(
+                f"{len(missing)} of {len(todo)} included pages aren't downloaded "
+                f"(e.g. {missing[0]}); run `python -m warthemes.loaders.presidency download`"
+            )
         for row in todo.itertuples():
             path = self.html_dir / url_to_filename(row.url)
             if not path.exists():
@@ -488,6 +546,7 @@ class PresidencyLoader(Loader):
                 yield doc
 
     def parse_to_document(self, html: str, url: str, conflict: str) -> Document | None:
+        """Parse one speech page into a Document, or None if it is not usable."""
         meta = parse_document(html, url)
         if not meta["is_president"]:
             logger.warning(f"not a presidential document: {url}")
@@ -539,7 +598,9 @@ def _round_robin(ranked: list, group: pd.DataFrame, need: int) -> list:
 # CLI
 # --------------------------------------------------------------------------------------
 
+
 def main() -> None:
+    """Command-line interface: discover, select, download and status."""
     setup_logging()
     ap = argparse.ArgumentParser(prog="python -m warthemes.loaders.presidency")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -549,8 +610,11 @@ def main() -> None:
     s.add_argument("--per-conflict", type=int, required=True)
     s.add_argument("--seed", type=int, default=42)
     s.add_argument("--stratify", choices=["president"], help="balance picks across presidents")
-    s.add_argument("--reset-auto", action="store_true",
-                   help="clear previous auto-selected picks first (hand-set 0/1 are kept)")
+    s.add_argument(
+        "--reset-auto",
+        action="store_true",
+        help="clear previous auto-selected picks first (hand-set 0/1 are kept)",
+    )
     sub.add_parser("download", help="fetch include=1 pages into the HTML cache")
     sub.add_parser("status", help="show included/excluded/blank counts per conflict")
     args = ap.parse_args()

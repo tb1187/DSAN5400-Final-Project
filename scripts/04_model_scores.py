@@ -29,6 +29,7 @@ OUT = RESULTS_DIR / "figures"
 
 
 def main() -> None:
+    """Score Claude and the TF-IDF baseline against gold.csv; write the chart and table."""
     setup_logging()
     passages = passages_df(PASSAGES_PATH)
     gold = pd.read_csv(LABELS_DIR / "gold.csv", dtype=str, keep_default_na=False)[["passage_id", *TARGETS]]
@@ -44,9 +45,16 @@ def main() -> None:
     table = score_table(gold, {"Claude": claude, "Baseline (TF-IDF + LR)": baseline})
     OUT.mkdir(parents=True, exist_ok=True)
     table.to_csv(OUT / "model_scores.csv", index=False)
-    plot_scores(table, OUT / "model_scores.png", "Classifier scores",
-                f"Against the group's majority-vote labels ({len(gold)} passages) · lines: 95% CI")
-    logger.info("\n%s", table.pivot_table(index=["target", "source"], columns="metric", values="value", sort=False).round(3))
+    plot_scores(
+        table,
+        OUT / "model_scores.png",
+        "Classifier scores",
+        f"Against the group's majority-vote labels ({len(gold)} passages) · lines: 95% CI",
+    )
+    logger.info(
+        "\n%s",
+        table.pivot_table(index=["target", "source"], columns="metric", values="value", sort=False).round(3),
+    )
     logger.info(f"wrote {OUT / 'model_scores.png'}")
 
 

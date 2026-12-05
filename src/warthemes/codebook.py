@@ -15,6 +15,7 @@ ELLIPSIS = "[...]"
 
 
 def load_codebook(path: Path = CODEBOOK_PATH) -> dict:
+    """Read the codebook YAML file into a dict."""
     return yaml.safe_load(Path(path).read_text(encoding="utf-8"))
 
 
@@ -32,6 +33,7 @@ def example_passage_ids(codebook: dict | None = None) -> set[str]:
 
 
 def _norm(text: str) -> str:
+    """Collapse all whitespace to single spaces, for text comparison."""
     return re.sub(r"\s+", " ", text).strip()
 
 

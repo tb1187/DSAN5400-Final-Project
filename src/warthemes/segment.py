@@ -14,6 +14,8 @@ from .schema import Document, Passage, Split, make_passage_id
 
 @dataclass
 class SegmentConfig:
+    """Segmentation settings (see config/experiment.yaml, section segmentation)."""
+
     min_words: int = 40
     target_words: int = 250
     max_words: int = 400
@@ -52,6 +54,7 @@ def _sentence_spans(text: str, start: int, end: int) -> list[tuple[int, int]]:
 
 
 def _wc(text: str, s: int, e: int) -> int:
+    """Count the words in text[s:e]."""
     return len(text[s:e].split())
 
 
@@ -82,6 +85,7 @@ def chunk_spans(text: str, cfg: SegmentConfig) -> list[tuple[int, int]]:
 
 
 def _doc_hash(doc_id: str, seed: int) -> float:
+    """Map a doc_id to a repeatable number in [0, 1), for the dev/test split."""
     h = hashlib.sha256(f"{seed}:{doc_id}".encode()).digest()
     return int.from_bytes(h[:8], "big") / 2**64
 
@@ -118,8 +122,9 @@ def assign_splits(
         target = {Split.dev: 1 - test_fraction, Split.test: test_fraction}
         for doc_id in sorted(doc_ids, key=lambda d: (_doc_hash(d, seed), d)):
             # pick the split whose (passages so far / target share) is lowest; ties -> dev
-            split = min(totals, key=lambda s: (totals[s] / target[s] if target[s] else float("inf"),
-                                              s != Split.dev))
+            split = min(
+                totals, key=lambda s: (totals[s] / target[s] if target[s] else float("inf"), s != Split.dev)
+            )
             out[doc_id] = split
             totals[split] += doc_passage_counts[doc_id]
     return out

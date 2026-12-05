@@ -9,20 +9,31 @@ from warthemes.segment import (
 
 
 def doc(genre: str, text: str, doc_id: str = "gutenberg_test") -> Document:
-    return Document(doc_id=doc_id, title="t", genre=genre, conflict="wwi", year=1917,
-                    source="gutenberg", rights="public_domain", text=text,
-                    n_words=len(text.split()))
+    """Make a minimal Document of `genre` with `text`."""
+    return Document(
+        doc_id=doc_id,
+        title="t",
+        genre=genre,
+        conflict="wwi",
+        year=1917,
+        source="gutenberg",
+        rights="public_domain",
+        text=text,
+        n_words=len(text.split()),
+    )
 
 
 PARA = " ".join(["word"] * 100)
 
 
 def test_short_poem_kept_whole_even_below_min_words():
+    """Short poem kept whole even below min words."""
     ps = segment_document(doc("poem", "In Flanders fields\nthe poppies blow"), SegmentConfig())
     assert len(ps) == 1 and ps[0].text.startswith("In Flanders")
 
 
 def test_prose_chunks_respect_max_words_and_offsets():
+    """Prose chunks respect max words and offsets."""
     text = "\n\n".join([PARA] * 12)  # 1200 words
     d = doc("novel", text)
     cfg = SegmentConfig(target_words=250, max_words=400)
@@ -30,23 +41,26 @@ def test_prose_chunks_respect_max_words_and_offsets():
     assert len(ps) > 1
     for p in ps:
         assert p.n_words <= cfg.max_words
-        assert d.text[p.char_start:p.char_end] == p.text
+        assert d.text[p.char_start : p.char_end] == p.text
     assert len({p.split for p in ps}) == 1  # one split per document
 
 
 def test_oversized_paragraph_split_on_sentences():
+    """Oversized paragraph split on sentences."""
     text = " ".join(["This is a sentence of words."] * 150)  # ~900 words, no blank lines
     ps = segment_document(doc("speech", text, "gutenberg_s"), SegmentConfig())
     assert len(ps) >= 3 and all(p.n_words <= 400 for p in ps)
 
 
 def test_max_passages_per_doc_cap():
+    """Max passages per doc cap."""
     text = "\n\n".join([PARA] * 100)
     ps = segment_document(doc("novel", text), SegmentConfig(max_passages_per_doc=5))
     assert len(ps) == 5 and [p.idx for p in ps] == list(range(5))
 
 
 def test_split_is_deterministic_and_roughly_balanced():
+    """Split is deterministic and roughly balanced."""
     ids = [f"gutenberg_{i}" for i in range(2000)]
     splits = [assign_split(i, 0.5, 42) for i in ids]
     assert splits == [assign_split(i, 0.5, 42) for i in ids]
@@ -55,8 +69,12 @@ def test_split_is_deterministic_and_roughly_balanced():
 
 def test_assign_splits_balances_passages_within_each_stratum():
     # one long document plus many short ones, in two conflicts
-    counts = {"gutenberg_long": 40, **{f"gutenberg_s{i}": 5 for i in range(10)},
-              **{f"gutenberg_k{i}": 8 for i in range(6)}}
+    """Assign splits balances passages within each stratum."""
+    counts = {
+        "gutenberg_long": 40,
+        **{f"gutenberg_s{i}": 5 for i in range(10)},
+        **{f"gutenberg_k{i}": 8 for i in range(6)},
+    }
     strata = {d: ("a" if not d.startswith("gutenberg_k") else "b") for d in counts}
     splits = assign_splits(counts, strata, test_fraction=0.5, seed=42)
     for stratum in ("a", "b"):
@@ -67,6 +85,7 @@ def test_assign_splits_balances_passages_within_each_stratum():
 
 
 def test_segment_all_one_split_per_document_and_both_splits_used():
+    """Segment all one split per document and both splits used."""
     docs = [doc("novel", "\n\n".join([PARA] * k), f"gutenberg_d{k}") for k in range(1, 9)]
     ps = list(segment_all(docs, SegmentConfig()))
     by_doc = {}

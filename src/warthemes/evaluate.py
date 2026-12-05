@@ -16,11 +16,13 @@ def inter_annotator_kappa(labels: pd.DataFrame, column: str = "stance") -> pd.Da
         for b in names[i + 1 :]:
             both = wide[[a, b]].dropna()
             if len(both) >= 2:
-                rows.append({
-                    "a": a,
-                    "b": b,
-                    "n": len(both),
-                    "disagreements": int(both[a].ne(both[b]).sum()),
-                    "kappa": cohen_kappa_score(both[a], both[b]),
-                })
+                rows.append(
+                    {
+                        "a": a,
+                        "b": b,
+                        "n": len(both),
+                        "disagreements": int(both[a].ne(both[b]).sum()),
+                        "kappa": cohen_kappa_score(both[a], both[b]),
+                    }
+                )
     return pd.DataFrame(rows)

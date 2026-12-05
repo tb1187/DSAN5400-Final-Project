@@ -12,18 +12,21 @@ CODEBOOK = load_codebook()
 EXAMPLES = list(iter_examples(CODEBOOK))
 PASSAGES = (
     {json.loads(l)["passage_id"]: json.loads(l) for l in PASSAGES_PATH.open()}
-    if PASSAGES_PATH.exists() else {}
+    if PASSAGES_PATH.exists()
+    else {}
 )
 needs_corpus = pytest.mark.skipif(not PASSAGES, reason="data/passages.jsonl not built")
 
 
 def test_every_stance_and_theme_has_an_example():
+    """Every stance and theme has an example."""
     for section in ("stances", "themes"):
         for key, entry in CODEBOOK[section].items():
             assert entry.get("examples"), f"{section}.{key} has no examples"
 
 
 def test_example_labels_are_valid():
+    """Each codebook example has a valid stance, theme and secondary theme, and a 'why'."""
     for ex in EXAMPLES:
         Stance(ex["stance"])
         Theme(ex["theme"])
@@ -33,6 +36,7 @@ def test_example_labels_are_valid():
 
 
 def test_examples_sit_under_the_matching_category():
+    """Examples sit under the matching category."""
     for key, entry in CODEBOOK["stances"].items():
         assert all(ex["stance"] == key for ex in entry["examples"])
     for key, entry in CODEBOOK["themes"].items():
@@ -40,6 +44,7 @@ def test_examples_sit_under_the_matching_category():
 
 
 def test_same_passage_labeled_consistently():
+    """A passage that is an example more than once has the same labels each time."""
     seen = {}
     for ex in EXAMPLES:
         labels = (ex["stance"], ex["theme"])
@@ -51,6 +56,7 @@ def test_same_passage_labeled_consistently():
 
 @needs_corpus
 def test_examples_are_verbatim_from_dev_passages():
+    """Examples are verbatim from dev passages."""
     for ex in EXAMPLES:
         p = PASSAGES.get(ex["passage_id"])
         assert p is not None, f"{ex['passage_id']} not in passages.jsonl"
@@ -59,6 +65,7 @@ def test_examples_are_verbatim_from_dev_passages():
 
 
 def test_excerpt_matching():
+    """excerpt_matches() ignores whitespace, accepts [...] gaps and requires the correct order."""
     text = "We will not tire.\n\nWe will not falter; and we will not fail."
     assert excerpt_matches("We will not tire. We will not falter;", text)
     assert excerpt_matches("We will not tire. [...] we will not fail.", text)

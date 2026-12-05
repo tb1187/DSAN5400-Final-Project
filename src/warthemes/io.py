@@ -49,10 +49,12 @@ def read_jsonl(path: Path, model: type[M]) -> Iterator[M]:
 
 
 def read_documents(path: Path) -> list[Document]:
+    """Read and validate all Documents from a JSONL file."""
     return list(read_jsonl(path, Document))
 
 
 def passages_df(path: Path) -> pd.DataFrame:
+    """Read and validate all Passages from a JSONL file into a DataFrame."""
     return pd.DataFrame([p.model_dump() for p in read_jsonl(path, Passage)])
 
 

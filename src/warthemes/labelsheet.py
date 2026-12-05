@@ -19,12 +19,20 @@ from .schema import Stance, Theme
 
 # Order shown to annotators: read the text, then fill in left to right.
 COLUMNS = ["passage_id", "text", "stance", "theme", "secondary_theme", "confidence", "notes", "annotator"]
-WIDTHS = {"passage_id": 22, "text": 95, "stance": 12, "theme": 22, "secondary_theme": 22,
-          "confidence": 12, "notes": 30, "annotator": 11}
+WIDTHS = {
+    "passage_id": 22,
+    "text": 95,
+    "stance": 12,
+    "theme": 22,
+    "secondary_theme": 22,
+    "confidence": 12,
+    "notes": 30,
+    "annotator": 11,
+}
 INPUT_COLUMNS = ["stance", "theme", "secondary_theme", "confidence", "notes"]
 
 HEADER_FILL = PatternFill("solid", fgColor="1F3864")
-INPUT_FILL = PatternFill("solid", fgColor="FFF8DC")     # light yellow: fill these in
+INPUT_FILL = PatternFill("solid", fgColor="FFF8DC")  # light yellow: fill these in
 READONLY_FILL = PatternFill("solid", fgColor="F2F2F2")  # grey: don't edit
 
 
@@ -36,6 +44,7 @@ def _row_height(text: str, width_chars: int) -> float:
 
 
 def _dropdown(values: list[str], allow_blank: bool, prompt: str) -> DataValidation:
+    """Make an Excel dropdown that accepts only `values` and shows `prompt` as help."""
     dv = DataValidation(type="list", formula1='"' + ",".join(values) + '"', allow_blank=allow_blank)
     dv.error, dv.errorTitle = "Pick a value from the list.", "Invalid value"
     dv.prompt, dv.promptTitle = prompt, "Codebook"
@@ -91,6 +100,7 @@ def write_label_sheet(rows: pd.DataFrame, path: Path, annotator: str) -> None:
 
 
 def _add_codebook_tab(wb: Workbook) -> None:
+    """Add a 'codebook' sheet with the stance and theme definitions for quick reference."""
     cb = load_codebook()
     ws = wb.create_sheet("codebook")
     ws.column_dimensions["A"].width = 24
@@ -98,6 +108,7 @@ def _add_codebook_tab(wb: Workbook) -> None:
     bold = Font(bold=True)
 
     def section(title: str) -> None:
+        """Append a blank row and a bold section title."""
         ws.append([])
         ws.append([title])
         ws.cell(row=ws.max_row, column=1).font = Font(bold=True, size=13)

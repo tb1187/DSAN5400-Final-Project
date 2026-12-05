@@ -14,6 +14,7 @@ logger = logging.getLogger("02_segment")
 
 
 def main() -> None:
+    """Segment all documents into passages and write data/passages.jsonl."""
     setup_logging()
     exp = yaml.safe_load((CONFIG_DIR / "experiment.yaml").read_text())
     seg = exp["segmentation"]

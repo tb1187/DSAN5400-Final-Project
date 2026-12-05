@@ -37,12 +37,16 @@ logger = logging.getLogger("train_baseline")
 
 
 def fmt(m: dict) -> str:
-    return (f"acc {m['accuracy']:.3f}  macro-F1 {m['macro_f1']:.3f}   "
-            f"(always '{m['majority_class']}': acc {m['majority_accuracy']:.3f}, "
-            f"macro-F1 {m['majority_macro_f1']:.3f})")
+    """Format accuracy and macro-F1, with the majority-class reference, as one line."""
+    return (
+        f"acc {m['accuracy']:.3f}  macro-F1 {m['macro_f1']:.3f}   "
+        f"(always '{m['majority_class']}': acc {m['majority_accuracy']:.3f}, "
+        f"macro-F1 {m['majority_macro_f1']:.3f})"
+    )
 
 
 def main() -> None:
+    """Cross-validate the baseline on the dev labels and write metrics; with --predict, label all passages."""
     setup_logging()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--predict", action="store_true", help="fit on all labels and label every passage")
@@ -54,13 +58,19 @@ def main() -> None:
     sheets = [p for p in sorted(LABELS_DIR.glob("annotator_*.xlsx")) if p.stem.count("_") == 1]
     passages = passages_df(PASSAGES_PATH)
     df = training_labels(sheets, LABELS_DIR / "gold.csv", passages)
-    logger.info(f"{len(df)} labeled passages from {df.doc_id.nunique()} speeches "
-          f"({(df.label_source == 'gold').sum()} gold, {(df.label_source != 'gold').sum()} single-annotator)")
+    logger.info(
+        f"{len(df)} labeled passages from {df.doc_id.nunique()} speeches "
+        f"({(df.label_source == 'gold').sum()} gold, {(df.label_source != 'gold').sum()} single-annotator)"
+    )
 
     run = RESULTS_DIR / "runs" / f"baseline_{datetime.now():%Y%m%d-%H%M%S}"
     run.mkdir(parents=True)
-    metrics = {"model": "tfidf+logreg", "config": {**cfg, "ngram_range": list(cfg["ngram_range"])},
-               "n_train": len(df), "cv": "StratifiedGroupKFold by doc_id"}
+    metrics = {
+        "model": "tfidf+logreg",
+        "config": {**cfg, "ngram_range": list(cfg["ngram_range"])},
+        "n_train": len(df),
+        "cv": "StratifiedGroupKFold by doc_id",
+    }
     oof = df[["passage_id", "doc_id", "conflict", "label_source", *TARGETS]].copy()
     gold = (df.label_source == "gold").to_numpy()
 
@@ -68,8 +78,9 @@ def main() -> None:
         pred = cross_val_predict_grouped(df, target, cfg, seed=args.seed)
         oof[f"pred_{target}"] = pred
         allm = score(df[target], pred)
-        allm["ci95"] = {m: bootstrap_ci(df[target], pred, df.doc_id, m, seed=args.seed)
-                        for m in ("accuracy", "macro_f1")}
+        allm["ci95"] = {
+            m: bootstrap_ci(df[target], pred, df.doc_id, m, seed=args.seed) for m in ("accuracy", "macro_f1")
+        }
         goldm = score(df[target][gold], pred[gold])
         model = make_model(cfg, args.seed).fit(df["text"], df[target])
         metrics[target] = {"all_labeled": allm, "gold_only": goldm, "top_features": top_features(model)}
@@ -80,9 +91,13 @@ def main() -> None:
         logger.info(f"gold {goldm['n']:>2}: {fmt(goldm)}")
         logger.info("per class (P / R / F1, support):")
         for lab, c in allm["per_class"].items():
-            logger.info(f"{lab:<22} {c['precision']:.2f} / {c['recall']:.2f} / {c['f1']:.2f}   {c['support']}")
+            logger.info(
+                f"{lab:<22} {c['precision']:.2f} / {c['recall']:.2f} / {c['f1']:.2f}   {c['support']}"
+            )
         cm = pd.DataFrame(allm["confusion"], index=allm["labels"], columns=allm["labels"])
-        logger.info("confusion (rows = true, cols = predicted):\n    %s", cm.to_string().replace("\n", "\n    "))
+        logger.info(
+            "confusion (rows = true, cols = predicted):\n    %s", cm.to_string().replace("\n", "\n    ")
+        )
 
     (run / "metrics.json").write_text(json.dumps(metrics, indent=2))
     oof.to_csv(run / "oof_predictions.csv", index=False)

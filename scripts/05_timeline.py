@@ -36,13 +36,17 @@ OUT = RESULTS_DIR / "figures"
 
 
 def main() -> None:
+    """Make the stance and theme by conflict charts and tables."""
     setup_logging()
     df = pd.read_csv(LABELS, keep_default_na=False)
     OUT.mkdir(parents=True, exist_ok=True)
     versions = {
         "stance_all_passages": (df, "Stance by conflict", "All speech passages · bands: 95% CI"),
-        "stance_war_related": (df[df["theme"] != "other"], "Stance by conflict",
-                               "Passages about war · bands: 95% CI"),
+        "stance_war_related": (
+            df[df["theme"] != "other"],
+            "Stance by conflict",
+            "Passages about war · bands: 95% CI",
+        ),
     }
     for name, (sub, title, subtitle) in versions.items():
         table = stance_timeline_table(sub)
@@ -55,9 +59,15 @@ def main() -> None:
     war = df[df["theme"] != "other"]
     table = theme_timeline_table(war)
     table.to_csv(OUT / "theme_war_related.csv", index=False)
-    plot_theme_small_multiples(table, OUT / "theme_war_related.png", "Theme by conflict",
-                               "Share of passages about war · bands: 95% CI")
-    wide = table.pivot(index="conflict", columns="theme", values="share").loc[table["conflict"].unique(), THEME_ORDER]
+    plot_theme_small_multiples(
+        table,
+        OUT / "theme_war_related.png",
+        "Theme by conflict",
+        "Share of passages about war · bands: 95% CI",
+    )
+    wide = table.pivot(index="conflict", columns="theme", values="share").loc[
+        table["conflict"].unique(), THEME_ORDER
+    ]
     logger.info(f"theme_war_related  ({len(war)} passages)\n{(wide * 100).round(0).to_string()}")
     logger.info(f"wrote {OUT / 'theme_war_related.png'}")
 

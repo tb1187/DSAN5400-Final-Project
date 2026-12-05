@@ -20,6 +20,7 @@ logger = logging.getLogger("check_labels")
 
 
 def main() -> None:
+    """Check one labeling sheet and log its progress, errors and label counts."""
     setup_logging()
     if len(sys.argv) != 2:
         sys.exit(__doc__)

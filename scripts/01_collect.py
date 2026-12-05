@@ -24,12 +24,14 @@ logger = logging.getLogger("01_collect")
 
 
 def main() -> None:
+    """Run the selected loaders and write data/documents.jsonl."""
     setup_logging()
     ap = argparse.ArgumentParser()
     ap.add_argument("sources", nargs="*", default=list(ALL_LOADERS))
     ap.add_argument("--no-download", action="store_true")
-    ap.add_argument("--force", action="store_true",
-                    help="replace a source's documents even if the loader returned fewer")
+    ap.add_argument(
+        "--force", action="store_true", help="replace a source's documents even if the loader returned fewer"
+    )
     args = ap.parse_args()
 
     docs = read_documents(DOCUMENTS_PATH) if DOCUMENTS_PATH.exists() else []

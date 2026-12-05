@@ -30,35 +30,50 @@ def bootstrap_share_ci(
         totals = np.array([n for _, n in per_doc])
         idx = rng.integers(0, len(per_doc), size=(n_boot, len(per_doc)))
         boots = hits[idx].sum(axis=1) / totals[idx].sum(axis=1)
-        rows.append({
-            "conflict": conflict,
-            "share": hits.sum() / totals.sum(),
-            "lo": float(np.percentile(boots, 2.5)),
-            "hi": float(np.percentile(boots, 97.5)),
-            "n_docs": len(per_doc),
-            "n_passages": int(totals.sum()),
-        })
+        rows.append(
+            {
+                "conflict": conflict,
+                "share": hits.sum() / totals.sum(),
+                "lo": float(np.percentile(boots, 2.5)),
+                "hi": float(np.percentile(boots, 97.5)),
+                "n_docs": len(per_doc),
+                "n_passages": int(totals.sum()),
+            }
+        )
     return pd.DataFrame(rows)
 
 
 # ---------------------------------------------------------------- stance timeline
 
-CONFLICT_SHORT = {"civil_war": "Civil War", "spanish_american": "Sp.-Am.", "wwi": "WWI", "wwii": "WWII",
-                  "korea": "Korea", "vietnam": "Vietnam", "gulf_war": "Gulf", "iraq_afghanistan": "Iraq/Afg."}
+CONFLICT_SHORT = {
+    "civil_war": "Civil War",
+    "spanish_american": "Sp.-Am.",
+    "wwi": "WWI",
+    "wwii": "WWII",
+    "korea": "Korea",
+    "vietnam": "Vietnam",
+    "gulf_war": "Gulf",
+    "iraq_afghanistan": "Iraq/Afg.",
+}
 # diverging pair (pro / anti) with a neutral gray between them; see the dataviz reference palette
 STANCE_STYLE = {"pro": ("#257de0", "Pro"), "neutral": ("#8a8a8a", "Neutral"), "anti": ("#ec4647", "Anti")}
 INK, INK_2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 
 
-def stance_timeline_table(df: pd.DataFrame, stances=("pro", "neutral", "anti"), n_boot: int = 2000,
-                          seed: int = 42) -> pd.DataFrame:
+def stance_timeline_table(
+    df: pd.DataFrame, stances=("pro", "neutral", "anti"), n_boot: int = 2000, seed: int = 42
+) -> pd.DataFrame:
     """Long table: conflict, stance, share, lo, hi, n_docs, n_passages, years."""
     parts = [bootstrap_share_ci(df, "stance", s, n_boot=n_boot, seed=seed).assign(stance=s) for s in stances]
     out = pd.concat(parts, ignore_index=True)
     years = df.groupby("conflict")["year"].agg(["min", "max"])
     out["years"] = out["conflict"].map(
-        lambda c: f"{years.at[c, 'min']}" if years.at[c, "min"] == years.at[c, "max"]
-        else f"{years.at[c, 'min']}\u2013{str(years.at[c, 'max'])[-2:]}")
+        lambda c: (
+            f"{years.at[c, 'min']}"
+            if years.at[c, "min"] == years.at[c, "max"]
+            else f"{years.at[c, 'min']}\u2013{str(years.at[c, 'max'])[-2:]}"
+        )
+    )
     return out
 
 
@@ -66,6 +81,7 @@ def plot_stance_timeline(table: pd.DataFrame, path, title: str, subtitle: str) -
     """Share of passages per stance across conflicts, with 95% CIs (whole speeches
     resampled). Conflicts are ordered categories, evenly spaced, not a time scale."""
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
@@ -85,11 +101,21 @@ def plot_stance_timeline(table: pd.DataFrame, path, title: str, subtitle: str) -
     for i in range(1, len(ends)):
         ends[i][0] = max(ends[i][0], ends[i - 1][0] + 5)
     for y, text in ends:
-        ax.annotate(text, (x[-1], y), xytext=(12, 0), textcoords="offset points", va="center",
-                    fontsize=10, color=INK, annotation_clip=False)
+        ax.annotate(
+            text,
+            (x[-1], y),
+            xytext=(12, 0),
+            textcoords="offset points",
+            va="center",
+            fontsize=10,
+            color=INK,
+            annotation_clip=False,
+        )
 
     meta = table.drop_duplicates("conflict").set_index("conflict").loc[conflicts]
-    ax.set_xticks(x, [f"{CONFLICT_SHORT[c]}\n{meta.at[c, 'years']}" for c in conflicts], fontsize=9.5, color=INK)
+    ax.set_xticks(
+        x, [f"{CONFLICT_SHORT[c]}\n{meta.at[c, 'years']}" for c in conflicts], fontsize=9.5, color=INK
+    )
     ax.set_ylim(0, 100)
     ax.set_xlim(-0.4, len(conflicts) - 0.4)
     ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter())
@@ -100,8 +126,7 @@ def plot_stance_timeline(table: pd.DataFrame, path, title: str, subtitle: str) -
     for side in ("top", "right", "left"):
         ax.spines[side].set_visible(False)
     ax.spines["bottom"].set_color(AXIS)
-    ax.legend(loc="upper left", frameon=False, ncol=3, fontsize=10, labelcolor=INK,
-              bbox_to_anchor=(0, 1.0))
+    ax.legend(loc="upper left", frameon=False, ncol=3, fontsize=10, labelcolor=INK, bbox_to_anchor=(0, 1.0))
     fig.text(0.06, 0.955, title, fontsize=15, fontweight="bold", color=INK, ha="left")
     fig.text(0.06, 0.915, subtitle, fontsize=10, color=INK_2, ha="left")
     fig.subplots_adjust(left=0.06, right=0.88, top=0.86, bottom=0.1)
@@ -111,26 +136,43 @@ def plot_stance_timeline(table: pd.DataFrame, path, title: str, subtitle: str) -
 
 # ---------------------------------------------------------------- theme timeline (small multiples)
 
-THEME_ORDER = ["justification", "unity_resolve", "glory_patriotism", "sacrifice_duty",
-               "peace_reconciliation", "neutral_report", "anti_war_futility", "trauma_aftermath"]
+THEME_ORDER = [
+    "justification",
+    "unity_resolve",
+    "glory_patriotism",
+    "sacrifice_duty",
+    "peace_reconciliation",
+    "neutral_report",
+    "anti_war_futility",
+    "trauma_aftermath",
+]
 THEME_NAMES = {
-    "justification": "Justification", "unity_resolve": "Unity & resolve",
-    "glory_patriotism": "Glory & patriotism", "sacrifice_duty": "Sacrifice & duty",
-    "peace_reconciliation": "Peace & reconciliation", "neutral_report": "Neutral report",
-    "anti_war_futility": "Anti-war / futility", "trauma_aftermath": "Trauma & aftermath",
+    "justification": "Justification",
+    "unity_resolve": "Unity & resolve",
+    "glory_patriotism": "Glory & patriotism",
+    "sacrifice_duty": "Sacrifice & duty",
+    "peace_reconciliation": "Peace & reconciliation",
+    "neutral_report": "Neutral report",
+    "anti_war_futility": "Anti-war / futility",
+    "trauma_aftermath": "Trauma & aftermath",
 }
 
 
-def theme_timeline_table(df: pd.DataFrame, themes=THEME_ORDER, n_boot: int = 2000, seed: int = 42) -> pd.DataFrame:
+def theme_timeline_table(
+    df: pd.DataFrame, themes=THEME_ORDER, n_boot: int = 2000, seed: int = 42
+) -> pd.DataFrame:
     """Long table: conflict, theme, share, lo, hi, n_docs, n_passages."""
     parts = [bootstrap_share_ci(df, "theme", t, n_boot=n_boot, seed=seed).assign(theme=t) for t in themes]
     return pd.concat(parts, ignore_index=True)
 
 
-def plot_theme_small_multiples(table: pd.DataFrame, path, title: str, subtitle: str, footnote: str = "") -> None:
+def plot_theme_small_multiples(
+    table: pd.DataFrame, path, title: str, subtitle: str, footnote: str = ""
+) -> None:
     """One panel per theme (2 x 4), same y-scale everywhere so panels compare directly.
     Each panel: share of passages with that theme per conflict, 95% CI band, peak labeled."""
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
@@ -147,8 +189,15 @@ def plot_theme_small_multiples(table: pd.DataFrame, path, title: str, subtitle: 
         ax.plot(x, t["share"] * 100, color=color, linewidth=2, zorder=3)
         ax.scatter(x, t["share"] * 100, s=22, color=color, edgecolor="white", linewidth=1.2, zorder=4)
         peak = int(np.argmax(t["share"].to_numpy()))
-        ax.annotate(f"{t['share'].iloc[peak]:.0%}", (peak, t["share"].iloc[peak] * 100), xytext=(0, 8),
-                    textcoords="offset points", ha="center", fontsize=8.5, color=INK)
+        ax.annotate(
+            f"{t['share'].iloc[peak]:.0%}",
+            (peak, t["share"].iloc[peak] * 100),
+            xytext=(0, 8),
+            textcoords="offset points",
+            ha="center",
+            fontsize=8.5,
+            color=INK,
+        )
         ax.set_title(THEME_NAMES[theme], loc="left", fontsize=11, color=INK, fontweight="bold")
         ax.set_ylim(0, ymax)
         ax.set_xlim(-0.5, len(conflicts) - 0.5)
@@ -160,8 +209,10 @@ def plot_theme_small_multiples(table: pd.DataFrame, path, title: str, subtitle: 
             ax.spines[side].set_visible(False)
         ax.spines["bottom"].set_color(AXIS)
     for ax in axes[-1]:
-        ax.set_xticks(x, [CONFLICT_SHORT[c] for c in conflicts], rotation=45, ha="right", rotation_mode="anchor")
-    for ax in axes.flat[len(themes):]:
+        ax.set_xticks(
+            x, [CONFLICT_SHORT[c] for c in conflicts], rotation=45, ha="right", rotation_mode="anchor"
+        )
+    for ax in axes.flat[len(themes) :]:
         ax.set_visible(False)
     fig.text(0.04, 0.965, title, fontsize=15, fontweight="bold", color=INK, ha="left")
     fig.text(0.04, 0.93, subtitle, fontsize=10, color=INK_2, ha="left")

@@ -31,6 +31,7 @@ logger = logging.getLogger("03_sample_for_labeling")
 
 
 def stratified(df: pd.DataFrame, n: int, seed: int) -> pd.DataFrame:
+    """Sample about `n` rows spread evenly across conflict x genre groups."""
     if n >= len(df):
         return df.sample(frac=1, random_state=seed)
     groups = df.groupby(["conflict", "genre"], group_keys=False)
@@ -43,6 +44,7 @@ def stratified(df: pd.DataFrame, n: int, seed: int) -> pd.DataFrame:
 
 
 def main() -> None:
+    """Filter and sample passages, then write one labeling sheet per annotator."""
     setup_logging()
     ap = argparse.ArgumentParser()
     ap.add_argument("--annotators", nargs="+", required=True)
@@ -52,10 +54,18 @@ def main() -> None:
     ap.add_argument("--genres", nargs="+", default=["speech"])
     ap.add_argument("--split", default="dev", choices=["dev", "test", "all"])
     ap.add_argument("--suffix", default="", help="e.g. 'secondary' -> annotator_tb_secondary.xlsx")
-    ap.add_argument("--war-related-only", action=argparse.BooleanOptionalAction, default=True,
-                    help="only sample passages passing filters.war_related (default: on)")
-    ap.add_argument("--recall-check", type=int, default=10,
-                    help="filter-rejected passages added to the shared overlap set (0 to disable)")
+    ap.add_argument(
+        "--war-related-only",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="only sample passages passing filters.war_related (default: on)",
+    )
+    ap.add_argument(
+        "--recall-check",
+        type=int,
+        default=10,
+        help="filter-rejected passages added to the shared overlap set (0 to disable)",
+    )
     args = ap.parse_args()
 
     df = passages_df(PASSAGES_PATH)
@@ -79,8 +89,10 @@ def main() -> None:
         logger.info(f"[filter] {int(keep.sum())} war-related passages kept, {len(rejected)} rejected")
         if args.recall_check and len(rejected):
             recall = rejected.sample(min(args.recall_check, len(rejected)), random_state=args.seed)
-            logger.info(f"[filter] {len(recall)} rejected passages added to the overlap set as a recall check "
-                  "(their passage_ids are listed in data/labels/recall_check_ids.txt)")
+            logger.info(
+                f"[filter] {len(recall)} rejected passages added to the overlap set as a recall check "
+                "(their passage_ids are listed in data/labels/recall_check_ids.txt)"
+            )
 
     overlap = pd.concat([stratified(df, args.overlap, args.seed), recall])
     remaining = df.drop(overlap.index, errors="ignore")

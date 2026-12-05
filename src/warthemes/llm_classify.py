@@ -44,6 +44,8 @@ ThemeValue = Literal[tuple(t.value for t in Theme)]
 
 
 class ItemOutput(BaseModel):
+    """Claude's label for one passage, as the response JSON schema requires."""
+
     model_config = ConfigDict(extra="forbid")
     id: str
     rationale: str
@@ -54,6 +56,8 @@ class ItemOutput(BaseModel):
 
 
 class BatchOutput(BaseModel):
+    """Claude's response for one batch: one ItemOutput per passage."""
+
     model_config = ConfigDict(extra="forbid")
     labels: list[ItemOutput]
 
@@ -61,25 +65,31 @@ class BatchOutput(BaseModel):
 # JSON schema for the API's structured output; mirrors BatchOutput.
 OUTPUT_SCHEMA = {
     "type": "object",
-    "properties": {"labels": {"type": "array", "items": {
-        "type": "object",
-        "properties": {
-            "id": {"type": "string"},
-            "rationale": {"type": "string"},
-            "stance": {"type": "string", "enum": [s.value for s in Stance]},
-            "theme": {"type": "string", "enum": [t.value for t in Theme]},
-            "secondary_theme": {"type": "string", "enum": [t.value for t in Theme] + [""]},
-            "confidence": {"type": "integer", "enum": [1, 2, 3]},
-        },
-        "required": ["id", "rationale", "stance", "theme", "secondary_theme", "confidence"],
-        "additionalProperties": False,
-    }}},
+    "properties": {
+        "labels": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "id": {"type": "string"},
+                    "rationale": {"type": "string"},
+                    "stance": {"type": "string", "enum": [s.value for s in Stance]},
+                    "theme": {"type": "string", "enum": [t.value for t in Theme]},
+                    "secondary_theme": {"type": "string", "enum": [t.value for t in Theme] + [""]},
+                    "confidence": {"type": "integer", "enum": [1, 2, 3]},
+                },
+                "required": ["id", "rationale", "stance", "theme", "secondary_theme", "confidence"],
+                "additionalProperties": False,
+            },
+        }
+    },
     "required": ["labels"],
     "additionalProperties": False,
 }
 
 
 # ---------------------------------------------------------------- building batches
+
 
 def make_batches(passage_ids: list[str], batch_size: int, seed: int) -> list[list[str]]:
     """Shuffle, then cut into batches of at most batch_size (sizes differ by at most one)."""
@@ -90,6 +100,7 @@ def make_batches(passage_ids: list[str], batch_size: int, seed: int) -> list[lis
 
 
 def opaque_ids(n: int) -> list[str]:
+    """Return `n` short ids (p01, p02, ...) that hide the real passage ids from the model."""
     width = max(2, len(str(n)))
     return [f"p{i:0{width}d}" for i in range(1, n + 1)]
 
@@ -124,41 +135,73 @@ def parse_response(raw: str, id_map: dict[str, str]) -> list[dict]:
     rows = []
     for item in out.labels:
         secondary = "" if item.secondary_theme == item.theme else item.secondary_theme
-        rows.append({"passage_id": id_map[item.id], "stance": item.stance, "theme": item.theme,
-                     "secondary_theme": secondary, "confidence": item.confidence,
-                     "rationale": item.rationale})
+        rows.append(
+            {
+                "passage_id": id_map[item.id],
+                "stance": item.stance,
+                "theme": item.theme,
+                "secondary_theme": secondary,
+                "confidence": item.confidence,
+                "rationale": item.rationale,
+            }
+        )
     return rows
 
 
 # ---------------------------------------------------------------- runs on disk
 
+
 class Run:
+    """One labeling run: its folder, manifest and batch files under data/llm_labels/<name>/."""
+
     def __init__(self, name: str, root: Path = RUNS_DIR):
+        """Point the run at `root`/`name`; this does not create any files."""
         self.name, self.dir = name, Path(root) / name
         self.batches_dir = self.dir / "batches"
 
     @property
     def manifest(self) -> dict:
+        """The run's settings from manifest.json."""
         return json.loads((self.dir / "manifest.json").read_text())
 
     def write_manifest(self, manifest: dict) -> None:
+        """Write the run's settings to manifest.json."""
         (self.dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
     def batch_names(self) -> list[str]:
+        """Return the names of all batches in the run, sorted."""
         return sorted(p.name.removesuffix(".ids.json") for p in self.batches_dir.glob("*.ids.json"))
 
-    def ids_path(self, b: str) -> Path: return self.batches_dir / f"{b}.ids.json"
-    def prompt_path(self, b: str) -> Path: return self.batches_dir / f"{b}.prompt.txt"
-    def response_path(self, b: str) -> Path: return self.batches_dir / f"{b}.response.json"
+    def ids_path(self, b: str) -> Path:
+        """Path of the file that maps opaque ids to passage ids for batch `b`."""
+        return self.batches_dir / f"{b}.ids.json"
+
+    def prompt_path(self, b: str) -> Path:
+        """Path of the prompt file for batch `b`."""
+        return self.batches_dir / f"{b}.prompt.txt"
+
+    def response_path(self, b: str) -> Path:
+        """Path of Claude's response file for batch `b`."""
+        return self.batches_dir / f"{b}.response.json"
 
     def pending(self) -> list[str]:
+        """Return the batches that have no response yet."""
         return [b for b in self.batch_names() if not self.response_path(b).exists()]
 
 
-def prepare_run(run: Run, passages: pd.DataFrame, *, model: str = DEFAULT_MODEL, method: str,
-                batch_size: int = 25, seed: int = 42, effort: str = "medium",
-                prompt_path: Path = PROMPT_PATH, codebook_path: Path = CODEBOOK_PATH,
-                description: str = "") -> int:
+def prepare_run(
+    run: Run,
+    passages: pd.DataFrame,
+    *,
+    model: str = DEFAULT_MODEL,
+    method: str,
+    batch_size: int = 25,
+    seed: int = 42,
+    effort: str = "medium",
+    prompt_path: Path = PROMPT_PATH,
+    codebook_path: Path = CODEBOOK_PATH,
+    description: str = "",
+) -> int:
     """Write a run's batches and manifest. `passages` needs passage_id and text."""
     if run.dir.exists():
         raise FileExistsError(f"{run.dir} already exists; pick a new run name")
@@ -175,16 +218,24 @@ def prepare_run(run: Run, passages: pd.DataFrame, *, model: str = DEFAULT_MODEL,
         run.prompt_path(name).write_text(prompt, encoding="utf-8")
         run.ids_path(name).write_text(json.dumps(dict(zip(opaque, ids)), indent=1) + "\n")
 
-    run.write_manifest({
-        "run": run.name, "description": description, "method": method, "model": model,
-        "effort": effort if method == "api" else None,
-        "prompt_file": str(Path(prompt_path).relative_to(CONFIG_DIR.parent)),
-        "prompt_template_hash": prompt_hash(template),
-        "codebook_version": load_codebook(codebook_path)["version"],
-        "codebook_hash": prompt_hash(codebook_text),
-        "batch_size": batch_size, "seed": seed, "n_passages": len(text_by_id), "n_batches": len(batches),
-        "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-    })
+    run.write_manifest(
+        {
+            "run": run.name,
+            "description": description,
+            "method": method,
+            "model": model,
+            "effort": effort if method == "api" else None,
+            "prompt_file": str(Path(prompt_path).relative_to(CONFIG_DIR.parent)),
+            "prompt_template_hash": prompt_hash(template),
+            "codebook_version": load_codebook(codebook_path)["version"],
+            "codebook_hash": prompt_hash(codebook_text),
+            "batch_size": batch_size,
+            "seed": seed,
+            "n_passages": len(text_by_id),
+            "n_batches": len(batches),
+            "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        }
+    )
     return len(batches)
 
 
@@ -216,7 +267,9 @@ def collect_labels(run: Run) -> tuple[pd.DataFrame, list[str]]:
             problems.append(f"{b}: no response yet")
             continue
         try:
-            batch_rows = parse_response(path.read_text(encoding="utf-8"), json.loads(run.ids_path(b).read_text()))
+            batch_rows = parse_response(
+                path.read_text(encoding="utf-8"), json.loads(run.ids_path(b).read_text())
+            )
         except ValueError as e:
             problems.append(f"{b}: {e}")
             continue
@@ -241,5 +294,7 @@ Rules:
 
 
 def agent_task(run: Run, batch: str) -> str:
-    return AGENT_TASK.format(prompt_path=run.prompt_path(batch).resolve(),
-                             response_path=run.response_path(batch).resolve())
+    """Return the task text to give a Claude Code subagent for one batch."""
+    return AGENT_TASK.format(
+        prompt_path=run.prompt_path(batch).resolve(), response_path=run.response_path(batch).resolve()
+    )

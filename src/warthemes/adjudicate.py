@@ -36,9 +36,26 @@ logger = logging.getLogger(__name__)
 
 FIELDS = ("stance", "theme")
 SHEET = "adjudication"
-DECISION_COLUMNS = ["final_stance", "final_theme", "final_secondary_theme", "confidence", "rationale", "codebook_change"]
-GOLD_COLUMNS = ["passage_id", "stance", "theme", "secondary_theme", "confidence", "annotator", "notes",
-                "resolution", "went_with_majority", "recall_check"]
+DECISION_COLUMNS = [
+    "final_stance",
+    "final_theme",
+    "final_secondary_theme",
+    "confidence",
+    "rationale",
+    "codebook_change",
+]
+GOLD_COLUMNS = [
+    "passage_id",
+    "stance",
+    "theme",
+    "secondary_theme",
+    "confidence",
+    "annotator",
+    "notes",
+    "resolution",
+    "went_with_majority",
+    "recall_check",
+]
 AGREED_FILL = PatternFill("solid", fgColor="E2EFDA")  # green: everyone agreed; pre-filled
 
 
@@ -68,7 +85,9 @@ def shared_passages(labels: pd.DataFrame) -> pd.DataFrame:
         try:
             Label.model_validate({k: row.get(k, "") for k in Label.model_fields})
         except ValueError as e:
-            raise ValueError(f"{row['annotator']} {row['passage_id']}: incomplete or invalid label\n{e}") from e
+            raise ValueError(
+                f"{row['annotator']} {row['passage_id']}: incomplete or invalid label\n{e}"
+            ) from e
     return shared.sort_values(["passage_id", "annotator"]).reset_index(drop=True)
 
 
@@ -114,16 +133,27 @@ def disputes(shared: pd.DataFrame) -> pd.DataFrame:
 # ---------------------------------------------------------------- the meeting form
 
 SHEET_COLUMNS = [  # (header, width, editable)
-    ("passage_id", 22, False), ("text", 80, False), ("disputed", 13, False),
-    ("stance_votes", 30, False), ("stance_majority", 14, False),
-    ("theme_votes", 40, False), ("theme_majority", 18, False),
-    ("secondary_votes", 30, False), ("confidence_votes", 18, False), ("annotator_notes", 40, False),
-    ("final_stance", 13, True), ("final_theme", 20, True), ("final_secondary_theme", 20, True),
-    ("confidence", 12, True), ("rationale", 45, True), ("codebook_change", 35, True),
+    ("passage_id", 22, False),
+    ("text", 80, False),
+    ("disputed", 13, False),
+    ("stance_votes", 30, False),
+    ("stance_majority", 14, False),
+    ("theme_votes", 40, False),
+    ("theme_majority", 18, False),
+    ("secondary_votes", 30, False),
+    ("confidence_votes", 18, False),
+    ("annotator_notes", 40, False),
+    ("final_stance", 13, True),
+    ("final_theme", 20, True),
+    ("final_secondary_theme", 20, True),
+    ("confidence", 12, True),
+    ("rationale", 45, True),
+    ("codebook_change", 35, True),
 ]
 
 
 def write_adjudication_sheet(table: pd.DataFrame, path: Path, recall_ids: set[str] = frozenset()) -> None:
+    """Write the adjudication sheet: one row per disputed passage, with input cells for the group's decision."""
     wb = Workbook()
     ws = wb.active
     ws.title = SHEET
@@ -134,8 +164,12 @@ def write_adjudication_sheet(table: pd.DataFrame, path: Path, recall_ids: set[st
         cell.fill = HEADER_FILL
 
     for r in table.to_dict("records"):
-        values = {**r, "final_stance": r["agreed_stance"], "final_theme": r["agreed_theme"],
-                  "recall_check": "yes" if r["passage_id"] in recall_ids else ""}
+        values = {
+            **r,
+            "final_stance": r["agreed_stance"],
+            "final_theme": r["agreed_theme"],
+            "recall_check": "yes" if r["passage_id"] in recall_ids else "",
+        }
         ws.append([values.get(h, "") for h in headers])
 
     n = len(table) + 1
@@ -156,7 +190,10 @@ def write_adjudication_sheet(table: pd.DataFrame, path: Path, recall_ids: set[st
         ("final_stance", _dropdown(stances, False, "The group's decision. Green = everyone already agreed.")),
         ("final_theme", _dropdown(themes, False, "The group's decision. Green = everyone already agreed.")),
         ("final_secondary_theme", _dropdown(themes, True, "Optional. Must differ from final_theme.")),
-        ("confidence", _dropdown(["3", "2", "1"], False, "How sure the group is: 3 clear, 2 probable, 1 guess")),
+        (
+            "confidence",
+            _dropdown(["3", "2", "1"], False, "How sure the group is: 3 clear, 2 probable, 1 guess"),
+        ),
     ]:
         ws.add_data_validation(dv)
         dv.add(f"{col[name]}2:{col[name]}{n}")
@@ -168,6 +205,7 @@ def write_adjudication_sheet(table: pd.DataFrame, path: Path, recall_ids: set[st
 
 
 def read_decisions(path: Path) -> pd.DataFrame:
+    """Read the group's decisions from the adjudication sheet, as strings, indexed by passage_id."""
     df = pd.read_excel(path, sheet_name=SHEET, dtype=object).fillna("")
     df = df.map(lambda v: str(int(v)) if isinstance(v, float) and v.is_integer() else str(v).strip())
     return df.set_index("passage_id")
@@ -186,8 +224,10 @@ def sheet_has_decisions(path: Path) -> bool:
 
 # ---------------------------------------------------------------- gold labels
 
-def build_gold(shared: pd.DataFrame, decisions: pd.DataFrame, recall_ids: set[str] = frozenset()
-               ) -> tuple[pd.DataFrame, list[str]]:
+
+def build_gold(
+    shared: pd.DataFrame, decisions: pd.DataFrame, recall_ids: set[str] = frozenset()
+) -> tuple[pd.DataFrame, list[str]]:
     """Gold labels for every shared passage. Returns (gold, problems); gold is only
     meaningful when problems is empty. Unanimous passages keep the shared label and the
     lowest confidence anyone gave; disputed ones take the group's decision from the sheet."""
@@ -196,11 +236,19 @@ def build_gold(shared: pd.DataFrame, decisions: pd.DataFrame, recall_ids: set[st
         votes = {f: list(g[f]) for f in FIELDS}
         if all(len(set(v)) == 1 for v in votes.values()):
             theme = votes["theme"][0]
-            rows.append({"passage_id": pid, "stance": votes["stance"][0], "theme": theme,
-                         "secondary_theme": _agreed_secondary(g, theme),
-                         "confidence": str(min(int(c) for c in g["confidence"])),
-                         "annotator": "consensus", "notes": "", "resolution": "unanimous",
-                         "went_with_majority": ""})
+            rows.append(
+                {
+                    "passage_id": pid,
+                    "stance": votes["stance"][0],
+                    "theme": theme,
+                    "secondary_theme": _agreed_secondary(g, theme),
+                    "confidence": str(min(int(c) for c in g["confidence"])),
+                    "annotator": "consensus",
+                    "notes": "",
+                    "resolution": "unanimous",
+                    "went_with_majority": "",
+                }
+            )
             continue
         if pid not in decisions.index:
             problems.append(f"{pid}: disputed but missing from the adjudication sheet (re-run `make`)")
@@ -211,9 +259,14 @@ def build_gold(shared: pd.DataFrame, decisions: pd.DataFrame, recall_ids: set[st
             problems.append(f"{pid}: fill in {', '.join(missing)}")
             continue
         notes = d["rationale"] + (f" | codebook: {d['codebook_change']}" if d.get("codebook_change") else "")
-        row = {"passage_id": pid, "stance": d["final_stance"], "theme": d["final_theme"],
-               "secondary_theme": d.get("final_secondary_theme", ""), "confidence": d["confidence"],
-               "notes": notes}
+        row = {
+            "passage_id": pid,
+            "stance": d["final_stance"],
+            "theme": d["final_theme"],
+            "secondary_theme": d.get("final_secondary_theme", ""),
+            "confidence": d["confidence"],
+            "notes": notes,
+        }
         top = {f: Counter(votes[f]).most_common(1)[0] for f in FIELDS}
         has_majority = all(n * 2 > len(votes[f]) for f, (_, n) in top.items())
         majority_held = all(n * 2 <= len(votes[f]) or v == row[f] for f, (v, n) in top.items())

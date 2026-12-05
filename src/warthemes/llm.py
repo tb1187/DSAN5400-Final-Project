@@ -7,15 +7,18 @@ from pathlib import Path
 
 
 def prompt_hash(text: str) -> str:
+    """Return a short SHA-256 hash of `text`, to identify a prompt or codebook version."""
     return hashlib.sha256(text.encode()).hexdigest()[:12]
 
 
 def load_prompt(path: Path) -> str:
+    """Read a prompt template file."""
     return Path(path).read_text(encoding="utf-8")
 
 
 def fill(template: str, **kwargs: str) -> str:
     # str.replace rather than str.format so braces in passages/JSON examples are safe
+    """Replace each {key} in `template` with its value from `kwargs`."""
     out = template
     for k, v in kwargs.items():
         out = out.replace("{" + k + "}", v)
@@ -25,8 +28,9 @@ def fill(template: str, **kwargs: str) -> str:
 DEFAULT_MODEL = "claude-opus-5-5"
 
 
-def anthropic_text(prompt: str, model: str, *, max_tokens: int = 16000,
-                   output_config: dict | None = None) -> str:
+def anthropic_text(
+    prompt: str, model: str, *, max_tokens: int = 16000, output_config: dict | None = None
+) -> str:
     """One Messages API call; returns the response text.
 
     Credentials come from the environment (ANTHROPIC_API_KEY, or an `ant auth login`
@@ -46,7 +50,9 @@ def anthropic_text(prompt: str, model: str, *, max_tokens: int = 16000,
     )
     if response.stop_reason == "refusal":
         category = getattr(response.stop_details, "category", None) if response.stop_details else None
-        raise RuntimeError(f"{model} declined the request (category: {category}); request id {response._request_id}")
+        raise RuntimeError(
+            f"{model} declined the request (category: {category}); request id {response._request_id}"
+        )
     if response.stop_reason == "max_tokens":
         raise RuntimeError(f"response hit max_tokens={max_tokens}; raise it or use smaller batches")
     if response.model != model:

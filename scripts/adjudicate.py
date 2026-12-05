@@ -39,6 +39,7 @@ RECALL_PATH = LABELS_DIR / "recall_check_ids.txt"
 
 
 def main() -> None:
+    """Run the make, status or apply command."""
     setup_logging()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["make", "status", "apply"])
@@ -63,8 +64,10 @@ def main() -> None:
         write_adjudication_sheet(table, SHEET_PATH, recall)
         n_stance = table["disputed"].str.contains("stance").sum()
         n_theme = table["disputed"].str.contains("theme").sum()
-        logger.info(f"{n_shared} shared passages: {n_shared - len(table)} unanimous, {len(table)} to discuss "
-              f"({n_stance} stance, {n_theme} theme)")
+        logger.info(
+            f"{n_shared} shared passages: {n_shared - len(table)} unanimous, {len(table)} to discuss "
+            f"({n_stance} stance, {n_theme} theme)"
+        )
         logger.info(f"wrote {SHEET_PATH}")
         return
 

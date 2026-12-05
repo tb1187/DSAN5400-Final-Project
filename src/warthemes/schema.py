@@ -15,6 +15,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 
 class Genre(str, Enum):
+    """Type of text."""
+
     speech = "speech"
     poem = "poem"
     song = "song"
@@ -41,6 +43,8 @@ CONFLICT_ORDER: list[str] = [c.value for c in Conflict if c is not Conflict.othe
 
 
 class Party(str, Enum):
+    """Political party of the speaker (speeches only)."""
+
     democratic = "democratic"
     republican = "republican"
     whig = "whig"
@@ -48,12 +52,16 @@ class Party(str, Enum):
 
 
 class Rights(str, Enum):
+    """Copyright status of a document's text."""
+
     public_domain = "public_domain"
     copyrighted_excerpt = "copyrighted_excerpt"
     api_terms = "api_terms"
 
 
 class Split(str, Enum):
+    """Dev or test split, assigned per document."""
+
     dev = "dev"
     test = "test"
 
@@ -87,6 +95,8 @@ _DOC_ID_RE = re.compile(r"^[a-z0-9]+_[a-z0-9][a-z0-9_\-\.]*$")
 
 
 class _Strict(BaseModel):
+    """Base model that refuses unknown fields and stores enum values as strings."""
+
     model_config = ConfigDict(extra="forbid", use_enum_values=True)
 
 
@@ -111,12 +121,14 @@ class Document(_Strict):
     @field_validator("doc_id")
     @classmethod
     def _check_doc_id(cls, v: str) -> str:
+        """Check that doc_id has the form '<source>_<slug>'."""
         if not _DOC_ID_RE.match(v):
             raise ValueError(f"doc_id must be lowercase '{{source}}_{{slug}}', got {v!r}")
         return v
 
     @model_validator(mode="after")
     def _check_consistency(self) -> Document:
+        """Check that doc_id, source, date, year and party agree with each other."""
         if not self.doc_id.startswith(f"{self.source}_"):
             raise ValueError(f"doc_id {self.doc_id!r} must start with source {self.source!r}_")
         if self.date is not None and self.date.year != self.year:
@@ -146,6 +158,7 @@ class Passage(_Strict):
 
     @model_validator(mode="after")
     def _check_ids(self) -> Passage:
+        """Check that passage_id agrees with doc_id and idx, and that the offsets are valid."""
         expected = make_passage_id(self.doc_id, self.idx)
         if self.passage_id != expected:
             raise ValueError(f"passage_id should be {expected!r}, got {self.passage_id!r}")
@@ -168,14 +181,17 @@ class Label(_Strict):
     @field_validator("secondary_theme", "notes", mode="before")
     @classmethod
     def _blank_to_none(cls, v):
+        """Change blank cells and pandas NaN to None."""
         return None if v == "" or (isinstance(v, float) and math.isnan(v)) else v  # handles pandas NaN
 
     @model_validator(mode="after")
     def _check_themes_differ(self) -> Label:
+        """Check that secondary_theme is not the same as theme."""
         if self.secondary_theme is not None and self.secondary_theme == self.theme:
             raise ValueError("secondary_theme must differ from theme")
         return self
 
 
 def make_passage_id(doc_id: str, idx: int) -> str:
+    """Make a passage_id of the form '<doc_id>::<idx, 3 digits>'."""
     return f"{doc_id}::{idx:03d}"
