@@ -38,6 +38,89 @@ ruff check .
 ruff check --fix .
 ```
 
+## Architecture
+
+### Data flow
+
+Each box is a file; each arrow is the script that makes the next file. Dashed boxes are manual steps.
+
+```mermaid
+flowchart TD
+    Q[config/presidency_queries.yaml] -->|presidency discover + select| C[data/raw/presidency/candidates.csv]
+    C -.->|manual review: include 1/0| C
+    C -->|presidency download| H[data/raw/presidency/html/]
+    H -->|01_collect.py| D[data/documents.jsonl]
+    D -->|02_segment.py| P[data/passages.jsonl]
+
+    P -->|03_sample_for_labeling.py<br/>war filter + sample| S[data/labels/annotator_*.xlsx]
+    S -.->|annotators label by hand| S
+    S -->|check_agreement.py| K[/kappa report/]
+    S -->|adjudicate.py make| A[data/labels/adjudication.xlsx]
+    A -.->|group meeting| A
+    A -->|adjudicate.py apply| G[data/labels/gold.csv]
+
+    P -->|llm_label.py --run dev_v1<br/>300 hand-labeled passages| L1[data/llm_labels/dev_v1/]
+    P -->|llm_label.py --run full_v1<br/>other 1,116 passages| L2[data/llm_labels/full_v1/]
+    L1 & L2 -->|llm_label.py combine| CL[data/llm_labels/corpus_labels.csv]
+
+    G & L1 & S -->|04_model_scores.py<br/>Claude vs. TF-IDF baseline| F1[results/figures/model_scores]
+    CL -->|05_timeline.py| F2[results/figures/stance_* and theme_*]
+```
+
+### Package structure
+
+Scripts in `scripts/` are thin entry points; the logic is in the `warthemes` package (`src/warthemes/`).
+Arrows point from a module to the modules it imports.
+
+```mermaid
+flowchart LR
+    subgraph scripts["scripts/"]
+        s1[01_collect]
+        s2[02_segment]
+        s3[03_sample_for_labeling]
+        s4[04_model_scores]
+        s5[05_timeline]
+        sa[adjudicate]
+        sk[check_agreement / check_labels]
+        sl[llm_label]
+        sb[train_baseline]
+    end
+
+    subgraph pkg["src/warthemes/"]
+        loaders[loaders/<br/>base, presidency]
+        collect
+        segment
+        filters
+        codebook
+        labelsheet
+        adjudicate
+        evaluate
+        classify[classify<br/>TF-IDF baseline]
+        llmc[llm_classify]
+        llm
+        model_scores
+        timeline
+        io
+        schema[schema<br/>record types + enums]
+    end
+
+    s1 --> loaders & collect & io
+    s2 --> segment & io
+    s3 --> filters & codebook & labelsheet & io
+    s4 --> model_scores & classify & io
+    s5 --> timeline
+    sa --> adjudicate
+    sk --> evaluate & io
+    sl --> llmc & classify & io
+    sb --> classify & io
+
+    model_scores --> classify & timeline
+    llmc --> llm & codebook & schema
+    adjudicate --> labelsheet & io
+    labelsheet --> codebook
+    loaders & collect & segment & timeline & classify & io --> schema
+```
+
 ## Pipeline
 
 Run the scripts in order. Each reads/writes files under `data/` or `results/`.
