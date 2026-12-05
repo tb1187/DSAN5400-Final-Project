@@ -1,6 +1,6 @@
 """Claude and the baseline scored against the group's majority-vote labels (gold.csv).
 
-    python scripts/07_model_scores.py
+    python scripts/04_model_scores.py
 
 Claude's labels come from data/llm_labels/dev_v1; the baseline's are out-of-fold
 predictions (grouped cross-validation, the same as scripts/train_baseline.py), so no

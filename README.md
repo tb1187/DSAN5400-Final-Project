@@ -1,4 +1,7 @@
-# warthemes
+DSAN 5400 final project
+Tyler Blue, Andrew Moy, Cole Hanrahan
+
+# Presidential Rhetoric for War: Stance and Theme
 
 **Research question:** How has the way U.S. presidents talk about war changed from the
 Civil War to Iraq/Afghanistan, in **stance** (pro / anti / neutral / mixed) and **theme**
@@ -7,14 +10,11 @@ Civil War to Iraq/Afghanistan, in **stance** (pro / anti / neutral / mixed) and 
 - **Primary corpus:** presidential speeches (American Presidency Project), the only genre
   with consistent coverage of every conflict. Claims are about *official rhetoric*, not
   public opinion.
-- **Secondary comparison:** songs, poems, novels, news, analyzed per genre and never pooled
-  with speeches, so a change in genre mix can't look like a change over time.
-- **Validation:** before trusting any trend, show that the classifier tracks stance/theme
-  (agreement with hand labels) and not surface features like genre or era vocabulary.
-
-DSAN 5400 final project — Blue, Moy, Hanrahan.
 
 ## Setup
+
+Create a virtual environment, install dependencies from `pyproject.toml`, 
+add your LLM API key to environment variables, and run tests:
 
 ```bash
 uv venv && source .venv/bin/activate
@@ -26,16 +26,19 @@ pytest
 ## Pipeline
 
 Run the scripts in order. Each reads/writes files under `data/` or `results/`.
+Steps 3a–3e are the labeling steps: step 4 needs `gold.csv` and `dev_v1`; step 5 needs `corpus_labels.csv`.
+See the docstring of each script for its full arguments.
 
-| Step | Script | Output |
-|---|---|---|
-| 1 | `scripts/01_collect.py` | `data/documents.jsonl` |
-| 2 | `scripts/02_segment.py` | `data/passages.jsonl` |
-| 3 | `scripts/03_sample_for_labeling.py` | `data/labels/annotator_*.csv` templates |
-| 4 | `scripts/04_run_experiment.py` | `results/runs/<run_id>/` |
-| 5 | `scripts/05_evaluate.py` | `results/runs/<run_id>/metrics.json` |
-| 6 | `scripts/06_timeline.py` | `results/figures/` (stance and theme by conflict) |
-| 7 | `scripts/07_model_scores.py` | `results/figures/model_scores.{png,csv}` |
+| Step | Script | Output | Purpose |
+|---|---|---|--|
+| 1 | `scripts/01_collect.py` | `data/documents.jsonl` | Download raw data|
+| 2 | `scripts/02_segment.py` | `data/passages.jsonl` | Chunk speeches into passages |
+| 3 | `scripts/03_sample_for_labeling.py` | `data/labels/annotator_*.xlsx` templates | Samples passages for manual annotation|
+| 3a | `scripts/check_agreement.py`, `scripts/adjudicate.py make` → meeting → `apply` | `data/labels/gold.csv` | Write gold labels after clarifying disagreements |
+| 3b | `scripts/llm_label.py prepare/api/collect --run dev_v1` | `data/llm_labels/dev_v1/` | Claude labels the hand-labeled dev passages |
+| 3c | `scripts/llm_label.py prepare/api/collect --run full_v1` -> `combine --runs dev_v1 full_v1` | `data/llm_labels/corpus_labels.csv` | Claude labels the rest of the corpus; one label per passage |
+| 4 | `scripts/04_model_scores.py` | `results/figures/model_scores.{png,csv}` | Train TF-IDF; score TF-IDF and Claude against the gold labels (dev) |
+| 5 | `scripts/05_timeline.py` | `results/figures/`  | Results -- stance and theme by conflict|
 
 ### Collecting presidential speeches
 

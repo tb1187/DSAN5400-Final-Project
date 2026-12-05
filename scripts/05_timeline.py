@@ -6,7 +6,7 @@ Two versions:
   stance_war_related    passages about war only (theme != "other"); closer to the question,
                         because 19th-century annual messages are mostly about other business
 
-    python scripts/06_timeline.py
+    python scripts/05_timeline.py
 
 plus theme_war_related: share of each theme among war-related passages, one small panel
 per theme on a shared scale.
