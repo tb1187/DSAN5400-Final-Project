@@ -89,84 +89,76 @@ python scripts/01_collect.py presidency --no-download    # parse -> data/documen
 ├── pyproject.toml                        # package dependencies and settings
 ├── config/
 │   ├── codebook.yaml                     # definitions of stance and theme labels
-│   ├── experiment.yaml                   #
-│   ├── presidency_queries.yaml           #
+│   ├── experiment.yaml                   # general settings 
+│   ├── presidency_queries.yaml           # settings for data collection -- titles, scoring, etc.
 │   └── prompts/
-│       └── classify_stance_theme.txt     #
+│       └── classify_stance_theme.txt     # Promprt for LLM classification of stance and theme
 ├── data/
-│   ├── documents.jsonl                   #
-│   ├── passages.jsonl                    #
-│   ├── raw/presidency/candidates.csv     #
+│   ├── documents.jsonl                   # downloaded speeches
+│   ├── passages.jsonl                    # chunked passages
+│   ├── raw/presidency/candidates.csv     # list of all docs available, with inclusion flags
 │   ├── labels/
-│   │   ├── INSTRUCTIONS.md               #
-│   │   ├── annotator_am.xlsx             #
-│   │   ├── annotator_ch.xlsx             #
-│   │   ├── annotator_tb.xlsx             #
-│   │   ├── adjudication.xlsx             #
-│   │   ├── gold.csv                      #
-│   │   └── recall_check_ids.txt          #
+│   │   ├── INSTRUCTIONS.md               # instructions for manual annotators
+│   │   ├── adjudication.xlsx             # annotator disagreements and adjudication
+│   │   ├── gold.csv                      # 60 'ground truth' labeled passages for model evaluation
+│   │   └── recall_check_ids.txt          # Check for filtering of non-war passages
 │   └── llm_labels/
-│       ├── corpus_labels.csv             #
+│       ├── corpus_labels.csv             # Claude's labels for the full corpus
 │       ├── dev_v1/
-│       │   ├── batches/                  #
-│       │   ├── disagreements.csv         #
-│       │   ├── labels.csv                #
-│       │   ├── manifest.json             #
-│       │   └── scores.json               #
+│       │   ├── batches/                  # passage IDs per batch, Claude's raw response, per batch of 25
+│       │   ├── disagreements.csv         # passages where Claude's label differs from the hand label
+│       │   ├── labels.csv                # Claude's stance/theme for the 300 hand-labeled dev passages
+│       │   ├── manifest.json             # run settings: model, prompt hash, codebook version, batch size
+│       │   └── scores.json               # Claude's accuracy and F1 against the hand labels
 │       └── full_v1/
-│           ├── batches/                  #
-│           ├── labels.csv                #
-│           └── manifest.json             #
-├── docs/worklog/2026-11-28.md            #
-├── notebooks/                            #
+│           ├── batches/                  # passage IDs sent and Claude's raw response, per batch of 25
+│           ├── labels.csv                # Claude's stance/theme for the other 1,116 passages
+│           └── manifest.json             # run settings: model, prompt hash, codebook version, batch size
 ├── results/
-│   ├── runs/                             #
 │   └── figures/
-│       ├── model_scores.{png,csv}        #
-│       ├── stance_all_passages.{png,csv} #
-│       ├── stance_war_related.{png,csv}  #
-│       └── theme_war_related.{png,csv}   #
+│       ├── model_scores.{png,csv}        # Claude vs. TF-IDF baseline scores against gold labels (step 4)
+│       ├── stance_all_passages.{png,csv} # stance share by conflict, all speech passages (step 5)
+│       ├── stance_war_related.{png,csv}  # stance share by conflict, war only(step 5)
+│       └── theme_war_related.{png,csv}   # theme share by conflict, war only (step 5)
 ├── scripts/
-│   ├── 01_collect.py                     #
-│   ├── 02_segment.py                     #
-│   ├── 03_sample_for_labeling.py         #
-│   ├── 04_model_scores.py                #
-│   ├── 05_timeline.py                    #
-│   ├── adjudicate.py                     #
-│   ├── check_agreement.py                #
-│   ├── check_labels.py                   #
-│   ├── llm_label.py                      #
-│   └── train_baseline.py                 #
+│   ├── 01_collect.py                     # run loaders; write data/documents.jsonl
+│   ├── 02_segment.py                     # split documents into passages; assign dev/test split
+│   ├── 03_sample_for_labeling.py         # filter and sample passages; write annotator sheets
+│   ├── 04_model_scores.py                # score Claude and TF-IDF baseline against gold labels
+│   ├── 05_timeline.py                    # stance and theme by conflict charts
+│   ├── adjudicate.py                     # make adjudication sheet; build gold.csv from decisions
+│   ├── check_agreement.py                # print Cohen's kappa between annotators
+│   ├── check_labels.py                   # check one annotator sheet for missing or invalid rows
+│   ├── llm_label.py                      # run the Claude labeler: prepare, send, collect, score, combine
+│   └── train_baseline.py                 # train and cross-validate the TF-IDF baseline
 ├── src/warthemes/
-│   ├── __init__.py                       #
-│   ├── adjudicate.py                     #
-│   ├── classify.py                       #
-│   ├── codebook.py                       #
-│   ├── collect.py                        #
-│   ├── evaluate.py                       #
-│   ├── filters.py                        #
-│   ├── io.py                             #
-│   ├── labelsheet.py                     #
-│   ├── llm.py                            #
-│   ├── llm_classify.py                   #
-│   ├── model_scores.py                   #
-│   ├── schema.py                         #
-│   ├── segment.py                        #
-│   ├── timeline.py                       #
+│   ├── adjudicate.py                     # disagreement detection -> gold.csv 
+│   ├── classify.py                       # TF-IDF + logistic regression baseline; grouped cross-validation
+│   ├── codebook.py                       # load config/codebook.yaml and its examples
+│   ├── collect.py                        # merge documents.jsonl (with idempotency! no loss)
+│   ├── evaluate.py                       # kappa agreement between manual annotators
+│   ├── filters.py                        # war-word filter (>= 2 war terms) used in step 3
+│   ├── io.py                             # validated JSONL / CSV / label-sheet read and write
+│   ├── labelsheet.py                     # write .xlsx labeling sheets 
+│   ├── llm.py                            # prompt helpers and one Anthropic API call
+│   ├── llm_classify.py                   # Claude labeler: batches, prompt, response parsing, scoring
+│   ├── model_scores.py                   # score table and chart for step 4
+│   ├── schema.py                         # record types and allowed values (genres, conflicts, stances, themes)
+│   ├── segment.py                        # chunking and dev/test split
+│   ├── timeline.py                       # bootstrap CIs and charts for step 5
 │   └── loaders/
-│       ├── __init__.py                   #
-│       ├── base.py                       #
-│       └── presidency.py                 #
+│       ├── base.py                       # Loader class/interface definition
+│       └── presidency.py                 # Loader for American Presidency Project speeches
 └── tests/
-    ├── test_adjudicate.py                #
-    ├── test_classify.py                  #
-    ├── test_codebook.py                  #
-    ├── test_collect.py                   #
-    ├── test_filters.py                   #
-    ├── test_labelsheet.py                #
-    ├── test_llm_classify.py              #
-    ├── test_presidency.py                #
-    ├── test_schema.py                    #
-    ├── test_segment_evaluate.py          #
-    └── test_timeline.py                  #
+    ├── test_adjudicate.py                # adjudication sheet and gold.csv
+    ├── test_classify.py                  # baseline training labels and grouped CV
+    ├── test_codebook.py                  # codebook examples are valid and verbatim
+    ├── test_collect.py                   # corpus merge safeguard
+    ├── test_filters.py                   # war-word filter
+    ├── test_labelsheet.py                # labeling sheet round trip
+    ├── test_llm_classify.py              # Claude labeler batches, prompt, parsing (fake API)
+    ├── test_presidency.py                # presidency HTML parsing
+    ├── test_schema.py                    # record validation
+    ├── test_segment_evaluate.py          # segmentation and dev/test split
+    └── test_timeline.py                  # timeline tables, CIs and score table
 ```
