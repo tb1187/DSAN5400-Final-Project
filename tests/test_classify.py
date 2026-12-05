@@ -2,8 +2,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from warthemes.classify import (bootstrap_ci, cross_val_predict_grouped, make_model, score, top_features,
-                                training_labels)
+from warthemes.classify import (
+    bootstrap_ci,
+    cross_val_predict_grouped,
+    make_model,
+    score,
+    top_features,
+    training_labels,
+)
 from warthemes.labelsheet import COLUMNS
 
 

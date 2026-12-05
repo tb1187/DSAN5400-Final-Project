@@ -19,10 +19,16 @@ from pathlib import Path
 import pandas as pd
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Font, PatternFill
-from openpyxl.worksheet.datavalidation import DataValidation
 
 from .io import read_label_table
-from .labelsheet import HEADER_FILL, INPUT_FILL, READONLY_FILL, _add_codebook_tab, _dropdown, _row_height
+from .labelsheet import (
+    HEADER_FILL,
+    INPUT_FILL,
+    READONLY_FILL,
+    _add_codebook_tab,
+    _dropdown,
+    _row_height,
+)
 from .schema import Label, Stance, Theme
 
 FIELDS = ("stance", "theme")

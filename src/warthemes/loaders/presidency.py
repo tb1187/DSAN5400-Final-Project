@@ -30,8 +30,8 @@ import datetime as dt
 import random
 import re
 import time
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Iterator
 from urllib.parse import urljoin, urlparse
 
 import pandas as pd
@@ -156,10 +156,9 @@ class PoliteSession:
                 time.sleep(wait)
             self._last = time.monotonic()
             resp = self.session.get(url, timeout=60, **kwargs)
-            if resp.status_code == 429 or resp.status_code >= 500:
-                if attempt < self.max_retries:
-                    time.sleep(self.delay * 2 ** (attempt + 1))
-                    continue
+            if (resp.status_code == 429 or resp.status_code >= 500) and attempt < self.max_retries:
+                time.sleep(self.delay * 2 ** (attempt + 1))
+                continue
             resp.raise_for_status()
             return resp
         raise RuntimeError("unreachable")
@@ -298,7 +297,7 @@ class PresidencyLoader(Loader):
         """Search each conflict's date range; merge into candidates.csv without
         overwriting existing `include`/`notes` decisions."""
         q = self.queries
-        exclude = [re.compile(p, re.I) for p in q["exclude_title_patterns"]]
+        exclude = [re.compile(p, re.IGNORECASE) for p in q["exclude_title_patterns"]]
         found: list[dict] = []
 
         for conflict, spec in q["conflicts"].items():
@@ -394,8 +393,8 @@ class PresidencyLoader(Loader):
         the earlier president). A president with too few candidates gets all of them and
         the rest is spread over the others."""
         df = self.read_candidates()
-        priority = [re.compile(p, re.I) for p in self.queries["priority_title_patterns"]]
-        demote = [re.compile(p, re.I) for p in self.queries.get("deprioritize_title_patterns", [])]
+        priority = [re.compile(p, re.IGNORECASE) for p in self.queries["priority_title_patterns"]]
+        demote = [re.compile(p, re.IGNORECASE) for p in self.queries.get("deprioritize_title_patterns", [])]
         rng = random.Random(seed)
 
         for conflict, group in df.groupby("conflict"):
@@ -410,10 +409,10 @@ class PresidencyLoader(Loader):
             # case-sensitive on purpose: "Union" (the nation) vs "union" (labor), "Maine" vs "main"
             term_re = re.compile(r"\b(?:" + "|".join(map(re.escape, terms)) + r")\b") if terms else None
 
-            def score(title: str) -> int:
-                return (2 if any(p.search(title) for p in priority) else 0) \
-                     + (1 if term_re and term_re.search(title) else 0) \
-                     - (3 if any(p.search(title) for p in demote) else 0)
+            def score(title: str) -> int:  # called only within this loop iteration
+                return ((2 if any(p.search(title) for p in priority) else 0)
+                        + (1 if term_re and term_re.search(title) else 0)  # noqa: B023
+                        - (3 if any(p.search(title) for p in demote) else 0))
 
             ranked = sorted(blank.index, key=lambda i: (-score(blank.at[i, "title"]), rng.random()))
             if stratify == "president":

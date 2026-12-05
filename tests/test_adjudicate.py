@@ -1,8 +1,14 @@
 import pandas as pd
 import pytest
 
-from warthemes.adjudicate import (build_gold, disputes, read_decisions, shared_passages,
-                                  sheet_has_decisions, write_adjudication_sheet)
+from warthemes.adjudicate import (
+    build_gold,
+    disputes,
+    read_decisions,
+    shared_passages,
+    sheet_has_decisions,
+    write_adjudication_sheet,
+)
 
 
 def _labels():

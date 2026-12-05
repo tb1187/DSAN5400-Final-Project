@@ -19,8 +19,15 @@ import tempfile
 from pathlib import Path
 
 from warthemes import LABELS_DIR
-from warthemes.adjudicate import (build_gold, disputes, load_annotations, read_decisions,
-                                  shared_passages, sheet_has_decisions, write_adjudication_sheet)
+from warthemes.adjudicate import (
+    build_gold,
+    disputes,
+    load_annotations,
+    read_decisions,
+    shared_passages,
+    sheet_has_decisions,
+    write_adjudication_sheet,
+)
 
 SHEET_PATH = LABELS_DIR / "adjudication.xlsx"
 GOLD_PATH = LABELS_DIR / "gold.csv"

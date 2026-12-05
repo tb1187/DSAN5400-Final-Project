@@ -7,7 +7,7 @@ from warthemes.schema import CONFLICT_ORDER, Document, Label, Passage, Stance, T
 
 
 def make_doc(**overrides) -> Document:
-    base = dict(
+    base = dict(  # noqa: C408
         doc_id="presidency_wilson-1917-04-02",
         title="War Message",
         author="Woodrow Wilson",
@@ -46,7 +46,7 @@ def test_invalid_document(overrides):
 
 
 def test_passage_id_must_match():
-    kw = dict(doc_id="presidency_x", idx=3, text="t", n_words=1, char_start=0, char_end=1,
+    kw = dict(doc_id="presidency_x", idx=3, text="t", n_words=1, char_start=0, char_end=1,  # noqa: C408
               genre="speech", conflict="wwi", year=1917, rights="public_domain", split="dev")
     Passage(passage_id="presidency_x::003", **kw)
     with pytest.raises(ValueError):

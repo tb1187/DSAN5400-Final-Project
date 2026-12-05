@@ -9,10 +9,10 @@ import pytest
 from warthemes.loaders.presidency import (
     PresidencyLoader,
     is_sitting_president,
-    sitting_president,
-    split_window,
     parse_document,
     parse_search_results,
+    sitting_president,
+    split_window,
     url_to_filename,
     year_windows,
 )

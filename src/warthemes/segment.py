@@ -6,8 +6,8 @@ import hashlib
 import random
 import re
 from collections import defaultdict
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
-from typing import Iterable, Iterator
 
 from .schema import Document, Passage, Split, make_passage_id
 

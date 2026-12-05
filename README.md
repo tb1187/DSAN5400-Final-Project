@@ -23,6 +23,14 @@ cp .env.example .env   # add your LLM API key
 pytest
 ```
 
+## ruff
+Use ruff to fix code formatting. Run manually using:
+
+```bash
+ruff check .  
+ruff check --fix .
+```
+
 ## Pipeline
 
 Run the scripts in order. Each reads/writes files under `data/` or `results/`.

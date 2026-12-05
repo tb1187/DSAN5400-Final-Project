@@ -25,6 +25,7 @@ from warthemes.filters import war_related
 from warthemes.io import passages_df
 from warthemes.labelsheet import write_label_sheet
 
+
 def stratified(df: pd.DataFrame, n: int, seed: int) -> pd.DataFrame:
     if n >= len(df):
         return df.sample(frac=1, random_state=seed)

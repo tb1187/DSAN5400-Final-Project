@@ -18,8 +18,13 @@ Writes PNGs and the plotted numbers (CSV, the table view) to results/figures/.
 import pandas as pd
 
 from warthemes import DATA_DIR, RESULTS_DIR
-from warthemes.timeline import (THEME_ORDER, plot_stance_timeline, plot_theme_small_multiples,
-                                 stance_timeline_table, theme_timeline_table)
+from warthemes.timeline import (
+    THEME_ORDER,
+    plot_stance_timeline,
+    plot_theme_small_multiples,
+    stance_timeline_table,
+    theme_timeline_table,
+)
 
 LABELS = DATA_DIR / "llm_labels" / "corpus_labels.csv"
 OUT = RESULTS_DIR / "figures"

@@ -1,5 +1,5 @@
-import pytest
 import pandas as pd
+import pytest
 
 from warthemes.timeline import bootstrap_share_ci, share_by_conflict
 
@@ -41,7 +41,11 @@ def test_stance_timeline_table_has_every_stance_and_year_span():
 
 
 def test_theme_timeline_table_shares_sum_to_one_and_plot_renders(tmp_path):
-    from warthemes.timeline import THEME_ORDER, plot_theme_small_multiples, theme_timeline_table
+    from warthemes.timeline import (
+        THEME_ORDER,
+        plot_theme_small_multiples,
+        theme_timeline_table,
+    )
     themes = ["justification", "peace_reconciliation", "unity_resolve", "justification"]
     df = make_df().assign(theme=lambda d: [themes[i % 4] for i in range(len(d))])
     t = theme_timeline_table(df, n_boot=100)

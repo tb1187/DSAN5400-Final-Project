@@ -19,8 +19,16 @@ from datetime import datetime
 import pandas as pd
 
 from warthemes import LABELS_DIR, PASSAGES_PATH, RESULTS_DIR
-from warthemes.classify import (DEFAULTS, TARGETS, bootstrap_ci, cross_val_predict_grouped, make_model,
-                                score, top_features, training_labels)
+from warthemes.classify import (
+    DEFAULTS,
+    TARGETS,
+    bootstrap_ci,
+    cross_val_predict_grouped,
+    make_model,
+    score,
+    top_features,
+    training_labels,
+)
 from warthemes.io import passages_df
 
 

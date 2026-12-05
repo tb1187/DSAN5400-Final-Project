@@ -6,10 +6,10 @@ so a typo like conflict="WW1" fails immediately instead of creating a new catego
 
 from __future__ import annotations
 
+import math
 import re
 from datetime import date as Date
 from enum import Enum
-from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -95,18 +95,18 @@ class Document(_Strict):
 
     doc_id: str = Field(description="'{source}_{slug}', deterministic across reruns")
     title: str
-    author: Optional[str] = None
-    party: Optional[Party] = Field(default=None, description="speaker's party; speeches only")
+    author: str | None = None
+    party: Party | None = Field(default=None, description="speaker's party; speeches only")
     genre: Genre
     conflict: Conflict
     year: int = Field(ge=1700, le=2100)
-    date: Optional[Date] = None
+    date: Date | None = None
     source: str
-    source_url: Optional[str] = None
+    source_url: str | None = None
     rights: Rights
     text: str = Field(min_length=1)
     n_words: int = Field(ge=1)
-    notes: Optional[str] = None
+    notes: str | None = None
 
     @field_validator("doc_id")
     @classmethod
@@ -116,7 +116,7 @@ class Document(_Strict):
         return v
 
     @model_validator(mode="after")
-    def _check_consistency(self) -> "Document":
+    def _check_consistency(self) -> Document:
         if not self.doc_id.startswith(f"{self.source}_"):
             raise ValueError(f"doc_id {self.doc_id!r} must start with source {self.source!r}_")
         if self.date is not None and self.date.year != self.year:
@@ -140,12 +140,12 @@ class Passage(_Strict):
     genre: Genre
     conflict: Conflict
     year: int
-    party: Optional[Party] = None
+    party: Party | None = None
     rights: Rights
     split: Split
 
     @model_validator(mode="after")
-    def _check_ids(self) -> "Passage":
+    def _check_ids(self) -> Passage:
         expected = make_passage_id(self.doc_id, self.idx)
         if self.passage_id != expected:
             raise ValueError(f"passage_id should be {expected!r}, got {self.passage_id!r}")
@@ -160,18 +160,18 @@ class Label(_Strict):
     passage_id: str
     stance: Stance
     theme: Theme
-    secondary_theme: Optional[Theme] = None
+    secondary_theme: Theme | None = None
     confidence: int = Field(ge=1, le=3)
     annotator: str
-    notes: Optional[str] = None
+    notes: str | None = None
 
     @field_validator("secondary_theme", "notes", mode="before")
     @classmethod
     def _blank_to_none(cls, v):
-        return None if v == "" or (isinstance(v, float) and v != v) else v  # handles pandas NaN
+        return None if v == "" or (isinstance(v, float) and math.isnan(v)) else v  # handles pandas NaN
 
     @model_validator(mode="after")
-    def _check_themes_differ(self) -> "Label":
+    def _check_themes_differ(self) -> Label:
         if self.secondary_theme is not None and self.secondary_theme == self.theme:
             raise ValueError("secondary_theme must differ from theme")
         return self

@@ -11,7 +11,12 @@ passage is scored by a model that was trained on it. Writes results/figures/mode
 import pandas as pd
 
 from warthemes import DATA_DIR, LABELS_DIR, PASSAGES_PATH, RESULTS_DIR
-from warthemes.classify import DEFAULTS, TARGETS, cross_val_predict_grouped, training_labels
+from warthemes.classify import (
+    DEFAULTS,
+    TARGETS,
+    cross_val_predict_grouped,
+    training_labels,
+)
 from warthemes.io import passages_df
 from warthemes.model_scores import plot_scores, score_table
 

@@ -13,10 +13,10 @@ TODO(owner): implement download() and load().
 
 from __future__ import annotations
 
-from typing import Iterator
+from collections.abc import Iterator
 
 from ..schema import Document
-from .base import Loader, clean_text, count_words
+from .base import Loader
 
 
 class LyricsLoader(Loader):

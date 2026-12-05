@@ -2,7 +2,13 @@ import numpy as np
 
 from warthemes.evaluate import cluster_composition, precision_at_k, theme_vs_genre
 from warthemes.schema import Document
-from warthemes.segment import SegmentConfig, assign_split, assign_splits, segment_all, segment_document
+from warthemes.segment import (
+    SegmentConfig,
+    assign_split,
+    assign_splits,
+    segment_all,
+    segment_document,
+)
 
 
 def doc(genre: str, text: str, doc_id: str = "gutenberg_test") -> Document:

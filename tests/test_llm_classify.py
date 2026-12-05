@@ -4,8 +4,18 @@ import pandas as pd
 import pytest
 
 from warthemes.llm import load_prompt
-from warthemes.llm_classify import (OUTPUT_SCHEMA, PROMPT_PATH, Run, agent_task, collect_labels, make_batches,
-                                    parse_response, prepare_run, render_prompt, run_api)
+from warthemes.llm_classify import (
+    OUTPUT_SCHEMA,
+    PROMPT_PATH,
+    Run,
+    agent_task,
+    collect_labels,
+    make_batches,
+    parse_response,
+    prepare_run,
+    render_prompt,
+    run_api,
+)
 from warthemes.schema import Stance, Theme
 
 
