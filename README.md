@@ -42,15 +42,16 @@ See the docstring of each script for its full arguments.
 
 ### Collecting presidential speeches
 
-Choosing which speeches to include is a research decision, so it goes through a
-reviewed CSV instead of happening silently inside the scraper:
+Before running `01_collect.py`, first choose the corpus/documents to include from the source using the following commands.
 
 ```bash
-python -m warthemes.loaders.presidency discover          # search per conflict -> data/raw/presidency/candidates.csv
-python -m warthemes.loaders.presidency select --per-conflict 40   # fill blank `include` cells
-python -m warthemes.loaders.presidency status            # included/excluded/blank per conflict
-# review candidates.csv: set include to 1 or 0 by hand where the auto-pick is wrong
-python -m warthemes.loaders.presidency download          # fetch include=1 pages (cached)
+python -m warthemes.loaders.presidency discover          # data/raw/presidency/candidates.csv includes documents related to X conflict.
+python -m warthemes.loaders.presidency select --per-conflict 40   # Flags the top 40 options of each conflict for inclusion based on the title.
+python -m warthemes.loaders.presidency status            # shows the number of documents included/excluded/blank by conflict
+# review candidates.csv and manually change flags of speeches you want to include/exclude
+
+# Below two steps can be combined into one collect.py call if desired.
+python -m warthemes.loaders.presidency download          # Download all flagged documents
 python scripts/01_collect.py presidency --no-download    # parse -> data/documents.jsonl
 ```
 

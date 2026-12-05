@@ -1,9 +1,7 @@
 # Search queries for discovering candidate speeches on the American Presidency Project.
 # Used by: python -m warthemes.loaders.presidency discover
 #
-# Date ranges cover active U.S. involvement plus the immediate lead-up/aftermath, so
-# justification and peace/reconciliation rhetoric are included. Dates are MM-DD-YYYY
-# (the site's format). Search is CASE-SENSITIVE, so list both cases where it matters.
+# Dates are MM-DD-YYYY (the site's format) and is case sensitive.
 
 # Document categories to search (site's category ids)
 categories:
@@ -16,8 +14,7 @@ categories:
   84: Messages
   52: Farewell Addresses
 
-# Titles matching these (case-insensitive regex) are marked include=0 at discovery:
-# press Q&A, toasts and ceremonial formalities rarely contain sustained war rhetoric.
+# Document categories to exclude (in discovery)
 exclude_title_patterns:
   - exchange with reporters
   - news conference
@@ -30,11 +27,11 @@ exclude_title_patterns:
   - veto message
   - transmitting
 
-# Auto-selection ranks blank candidates by title (see PresidencyLoader.select):
-#   +2  major address (priority_title_patterns)
-#   +1  names this conflict (the conflict's title_terms)
-#   -3  routine/administrative (deprioritize_title_patterns)
-# Random order within a score. Always review the picks; titles are only a rough signal.
+# Regex patterns (in a title) that signal a potentially important document
+# Auto Score:
+#   +2  regex pattern found
+#   +1  name of conflict in title
+#   -3  regex pattern found for 'deprioritize_title_patterns' (titles we don't want)
 priority_title_patterns:
   - address to the nation
   - joint session
@@ -75,6 +72,7 @@ deprioritize_title_patterns:
   - union pacific railroad
   - response to a serenade
 
+# list of the eight conflicts we want to analyze
 conflicts:
   civil_war:
     from: 03-04-1861
@@ -117,7 +115,5 @@ conflicts:
     any_terms: Iraq Afghanistan terror terrorists Taliban war War
     title_terms: Iraq Afghanistan Taliban terror terrorism September 11 Qaida
 
-# Each date range is split into calendar-year windows, and at most this many results pages
-# (100 results each) are fetched per window. Results come back in date order, so capping per
-# window (not per conflict) keeps long conflicts covered across their whole span.
+# cap number of results by year, not war
 max_pages_per_year: 2
