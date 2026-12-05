@@ -13,13 +13,6 @@ import pandas as pd
 from .schema import CONFLICT_ORDER
 
 
-def share_by_conflict(df: pd.DataFrame, col: str = "stance") -> pd.DataFrame:
-    """Share of passages in each category of `col` per conflict (rows sum to 1),
-    rows in chronological order. `col` can be gold labels or classifier predictions."""
-    share = pd.crosstab(df["conflict"], df[col], normalize="index")
-    return share.reindex([c for c in CONFLICT_ORDER if c in share.index])
-
-
 def bootstrap_share_ci(
     df: pd.DataFrame, col: str, value: str, n_boot: int = 2000, seed: int = 42
 ) -> pd.DataFrame:
@@ -46,12 +39,6 @@ def bootstrap_share_ci(
             "n_passages": int(totals.sum()),
         })
     return pd.DataFrame(rows)
-
-
-def plot_share(share: pd.DataFrame, path) -> None:
-    """TODO(owner): stacked bar chart of share_by_conflict output, conflicts on the x-axis in
-    the given (chronological) order; annotate n_docs per bar so thin conflicts are visible."""
-    raise NotImplementedError
 
 
 # ---------------------------------------------------------------- stance timeline

@@ -12,7 +12,6 @@ segmentation:
 # which llm to use
 llm:
   model: claude-opus-5-5       # every label in a run comes from this one model (no fallback)
-  temperature: 0               # kept for the cache key; current Claude models ignore sampling params
 
 # prompt for llm labeling
 classify:                      # LLM stance/theme classifier (scripts/llm_label.py)
@@ -20,34 +19,3 @@ classify:                      # LLM stance/theme classifier (scripts/llm_label.
   effort: medium               # Opus 5.5 default, set explicitly so runs are comparable
   batch_size: 25               # passages per request / per subagent
   seed: 42                     # shuffles passages across batches so no batch is one speech
-
-# ---- Future work: clustering ----
-split: dev                     # evaluate on dev while iterating; switch to test for final numbers
-
-vectorizers:
-  - name: tfidf
-    max_features: 20000
-    ngram_range: [1, 2]
-  - name: embed
-    model: sentence-transformers/all-mpnet-base-v2
-  - name: llm_theme
-    prompt: config/prompts/theme_statements.txt
-    embed_model: sentence-transformers/all-mpnet-base-v2
-
-reduction:
-  method: umap
-  n_components: 10
-  n_neighbors: 15
-  min_dist: 0.0
-  metric: cosine
-
-clustering:
-  # Run every vectorizer with the SAME clustering settings so representation is the only variable.
-  - method: kmeans
-    k: from_codebook           # k = number of themes in codebook.yaml
-  - method: hdbscan
-    min_cluster_size: 8
-
-labeling:
-  prompt: config/prompts/cluster_label.txt
-  passages_per_cluster: 8

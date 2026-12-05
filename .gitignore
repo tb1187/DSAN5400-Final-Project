@@ -5,8 +5,6 @@ data/raw/*
 !data/raw/presidency/
 data/raw/presidency/*
 !data/raw/presidency/candidates.csv
-data/cache/llm/*
-!data/cache/llm/.gitkeep
 results/runs/*
 !results/runs/.gitkeep
 

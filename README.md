@@ -3,13 +3,20 @@ Tyler Blue, Andrew Moy, Cole Hanrahan
 
 # Presidential Rhetoric for War: Stance and Theme
 
-**Research question:** How has the way U.S. presidents talk about war changed from the
+Research question: How has the way U.S. presidents talk about war changed from the
 Civil War to Iraq/Afghanistan, in **stance** (pro / anti / neutral / mixed) and **theme**
 (justification, sacrifice, unity, peace, ...)?
 
-- **Primary corpus:** presidential speeches (American Presidency Project), the only genre
+- Primary corpus: presidential speeches (American Presidency Project), the only genre
   with consistent coverage of every conflict. Claims are about *official rhetoric*, not
   public opinion.
+
+- Primary package - `src/warthemes`
+  - Python package for collecting, segmenting, labeling, and analyzing speeches
+  - `warthemes.loaders.presidency` for downloading speeches from the American Presidency Project 
+- Entry Points - `scripts/`
+  - Scripts that call package functions to run the full pipeline
+  - See ## Pipeline below for the order of execution
 
 ## Setup
 
@@ -78,23 +85,17 @@ python scripts/01_collect.py presidency --no-download    # parse -> data/documen
 
 ```
 .
-├── .env.example                          #
-├── .gitignore                            #
-├── Final-Project-Deliverable-II (Blue, Moy, Hanrahan).pdf  #
-├── README.md                             #
-├── pyproject.toml                        #
+├── .env.example                          # env var file template to copy
+├── pyproject.toml                        # package dependencies and settings
 ├── config/
-│   ├── codebook.yaml                     #
+│   ├── codebook.yaml                     # definitions of stance and theme labels
 │   ├── experiment.yaml                   #
 │   ├── presidency_queries.yaml           #
 │   └── prompts/
-│       ├── classify_stance_theme.txt     #
-│       ├── cluster_label.txt             #
-│       └── theme_statements.txt          #
+│       └── classify_stance_theme.txt     #
 ├── data/
 │   ├── documents.jsonl                   #
 │   ├── passages.jsonl                    #
-│   ├── cache/llm/                        #
 │   ├── raw/presidency/candidates.csv     #
 │   ├── labels/
 │   │   ├── INSTRUCTIONS.md               #
@@ -140,13 +141,11 @@ python scripts/01_collect.py presidency --no-download    # parse -> data/documen
 │   ├── __init__.py                       #
 │   ├── adjudicate.py                     #
 │   ├── classify.py                       #
-│   ├── cluster.py                        #
 │   ├── codebook.py                       #
 │   ├── collect.py                        #
 │   ├── evaluate.py                       #
 │   ├── filters.py                        #
 │   ├── io.py                             #
-│   ├── label.py                          #
 │   ├── labelsheet.py                     #
 │   ├── llm.py                            #
 │   ├── llm_classify.py                   #
@@ -154,19 +153,10 @@ python scripts/01_collect.py presidency --no-download    # parse -> data/documen
 │   ├── schema.py                         #
 │   ├── segment.py                        #
 │   ├── timeline.py                       #
-│   ├── loaders/
-│   │   ├── __init__.py                   #
-│   │   ├── base.py                       #
-│   │   ├── chronicling_america.py        #
-│   │   ├── guardian.py                   #
-│   │   ├── gutenberg.py                  #
-│   │   ├── lyrics.py                     #
-│   │   └── presidency.py                 #
-│   └── vectorize/
+│   └── loaders/
 │       ├── __init__.py                   #
-│       ├── embed.py                      #
-│       ├── llm_theme.py                  #
-│       └── tfidf.py                      #
+│       ├── base.py                       #
+│       └── presidency.py                 #
 └── tests/
     ├── test_adjudicate.py                #
     ├── test_classify.py                  #

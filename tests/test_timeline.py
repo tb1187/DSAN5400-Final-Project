@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from warthemes.timeline import bootstrap_share_ci, share_by_conflict
+from warthemes.timeline import bootstrap_share_ci
 
 
 def make_df():
@@ -15,13 +15,6 @@ def make_df():
     ]:
         rows += [{"doc_id": doc, "conflict": conflict, "stance": s} for s in stances]
     return pd.DataFrame(rows)
-
-
-def test_share_by_conflict_is_chronological_and_normalized():
-    share = share_by_conflict(make_df(), "stance")
-    assert list(share.index) == ["wwi", "vietnam"]
-    assert (share.sum(axis=1).round(9) == 1).all()
-    assert share.loc["vietnam", "anti"] == 0.75
 
 
 def test_bootstrap_ci_brackets_point_estimate():

@@ -1,6 +1,3 @@
-import numpy as np
-
-from warthemes.evaluate import cluster_composition, precision_at_k, theme_vs_genre
 from warthemes.schema import Document
 from warthemes.segment import (
     SegmentConfig,
@@ -54,28 +51,6 @@ def test_split_is_deterministic_and_roughly_balanced():
     splits = [assign_split(i, 0.5, 42) for i in ids]
     assert splits == [assign_split(i, 0.5, 42) for i in ids]
     assert 0.45 < sum(s == "test" for s in splits) / len(splits) < 0.55
-
-
-def test_theme_vs_genre_prefers_theme_aligned_clusters():
-    themes = np.array(["a", "a", "b", "b"])
-    genres = np.array(["poem", "song", "poem", "song"])
-    by_theme = theme_vs_genre([0, 0, 1, 1], themes, genres)
-    by_genre = theme_vs_genre([0, 1, 0, 1], themes, genres)
-    assert by_theme["theme_minus_genre_nmi"] > 0 > by_genre["theme_minus_genre_nmi"]
-
-
-def test_precision_at_k_excludes_same_doc():
-    X = np.array([[1, 0], [1, 0.01], [0, 1], [0.01, 1]], dtype=float)
-    labels = np.array(["a", "a", "b", "b"])
-    assert precision_at_k(X, labels, k=1) == 1.0
-    # if neighbors from the same doc are excluded, the nearest remaining one is the other theme
-    assert precision_at_k(X, labels, k=1, exclude_same_doc=["d1", "d1", "d2", "d2"]) == 0.0
-
-
-def test_cluster_composition_entropy():
-    comp = cluster_composition([0, 0, 1, 1], ["poem", "poem", "poem", "song"])
-    assert comp.loc[0, "entropy_norm"] == 0
-    assert np.isclose(comp.loc[1, "entropy_norm"], 1)
 
 
 def test_assign_splits_balances_passages_within_each_stratum():

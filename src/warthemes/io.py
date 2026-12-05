@@ -52,10 +52,6 @@ def read_documents(path: Path) -> list[Document]:
     return list(read_jsonl(path, Document))
 
 
-def read_passages(path: Path) -> list[Passage]:
-    return list(read_jsonl(path, Passage))
-
-
 def passages_df(path: Path) -> pd.DataFrame:
     return pd.DataFrame([p.model_dump() for p in read_jsonl(path, Passage)])
 
